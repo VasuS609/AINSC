@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -13,4 +7,43 @@ datasource db {
   provider = "postgresql"
 }
 
+model Questions {
+  id          Int          @id @default(autoincrement())
+  question    String
+  order       Int
+  option      Option[]
+  results     QuizResult[] 
+  createdAt   DateTime     @default(now())
+}
 
+model Option {
+  id             Int          @id @default(autoincrement())
+  text           String
+  emoji          String
+  questionId     Int
+  question       Questions    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  tags           Json
+  order          Int
+  selectedIn     QuizResult[]
+}
+
+model Topic {
+  id        Int      @id @default(autoincrement())
+  name      String
+  topics    String
+  funfact   String
+  createdAt DateTime @default(now())
+}
+
+model QuizResult {
+  id             Int        @id @default(autoincrement())
+  question       Questions[]
+  selectedOption Option[]
+  correctAnswer  Answer[]
+  weakArea       String
+}
+
+model Answer {
+  id           Int         @id @default(autoincrement())
+  quizResults  QuizResult[]
+}
