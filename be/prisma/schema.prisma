@@ -6,55 +6,202 @@ datasource db {
   provider = "postgresql"
 }
 
+// ------------------------------------------------------------------
+// USER MANAGEMENT
+// ------------------------------------------------------------------
+
 model User {
-  id          String        @id @default(cuid())
-  email       String        @unique
-  createdAt   DateTime      @default(now())
-  attempts    QuizAttempt[]
+  id        String          @id @default(cuid())
+  email     String          @unique
+  name      String?
+  role      UserRole        @default(USER)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  
+  // Relations
+  attempts  QuizAttempt[]
+  createdQuizzes Quiz[]     @relation("QuizCreator") // If you want users to create quizzes
+
+  @@index([email])
 }
+
+enum UserRole {
+  USER
+  ADMIN
+  EDITOR
+}
+
+// ------------------------------------------------------------------
+// QUIZ STRUCTURE
+// ------------------------------------------------------------------
+
+model Quiz {
+  id          String          @id @default(cuid())
+  title       String
+  description String?
+  slug        String          @unique // For SEO-friendly URLs
+  isPublished Boolean         @default(false)
+  isArchived  Boolean         @default(false)
+  timeLimitSeconds Int?       // Optional global time limit
+  passingScore Int            @default(0) // Percentage or points
+  
+  creatorId   String?
+  creator     User?           @relation("QuizCreator", fields: [creatorId], references: [id])
+  
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  // Relations
+  questions   QuizQuestion[]  // Ordered list of questions in this quiz
+  attempts    QuizAttempt[]
+
+  @@index([slug])
+  @@index([isPublished])
+}
+
+// ------------------------------------------------------------------
+// QUESTION BANK (Reusable Questions)
+// ------------------------------------------------------------------
 
 model Question {
-  id          Int           @id @default(autoincrement())
-  text        String
-  order       Int
-  options     Option[]
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id          String          @id @default(cuid())
+  text        String          @db.Text
+  type        QuestionType    @default(MULTIPLE_CHOICE)
+  difficulty  Difficulty      @default(MEDIUM)
+  category    String?
+  points      Int             @default(1)
+  
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  // Relations
+  options         Option[]
+  explanation     Explanation?
+  quizzes         QuizQuestion[]
+  attemptAnswers  AttemptAnswer[]  // 👈 ADD THIS LINE
 }
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  SHORT_ANSWER // Future proofing
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+// ------------------------------------------------------------------
+// JOIN TABLE: Links Quizzes to Questions with Order
+// ------------------------------------------------------------------
+
+model QuizQuestion {
+  id         String   @id @default(cuid())
+  quizId     String
+  questionId String
+  
+  order      Int      // Position of this question in the specific quiz
+  
+  quiz       Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([quizId, questionId]) // A question can only appear once per quiz
+  @@index([quizId, order])       // Fast retrieval of ordered questions
+}
+
+// ------------------------------------------------------------------
+// OPTIONS (Answers)
+// ------------------------------------------------------------------
 
 model Option {
-  id          Int           @id @default(autoincrement())
-  questionId  Int
-  question    Question      @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  id          String          @id @default(cuid())
+  questionId  String
+  question    Question        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  
   text        String
   emoji       String?
-  tags        Json?
-  order       Int
-  isCorrect   Boolean       @default(false)
+  isCorrect   Boolean         @default(false)
+  order       Int             // Display order
+  
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  // Relations
   answers     AttemptAnswer[]
 
-  @@unique([questionId, order])
+  @@index([questionId])
 }
 
+// ------------------------------------------------------------------
+// EXPLANATIONS
+// ------------------------------------------------------------------
+
+model Explanation {
+  id          String          @id @default(cuid())
+  questionId  String          @unique // One explanation per question
+  question    Question        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  
+  text        String          @db.Text
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+// ------------------------------------------------------------------
+// ATTEMPTS & ANALYTICS
+// ------------------------------------------------------------------
+
 model QuizAttempt {
-  id          String        @id @default(cuid())
+  id          String          @id @default(cuid())
+  
   userId      String?
-  user        User?         @relation(fields: [userId], references: [id])
-  score       Int           @default(0)
-  weakArea    String?
-  startedAt   DateTime      @default(now())
+  user        User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  quizId      String
+  quiz        Quiz            @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  
+  score       Int             @default(0) // Calculated score
+  maxScore    Int             @default(0) // Total possible points (snapshot in case quiz changes)
+  
+  status      AttemptStatus   @default(IN_PROGRESS)
+  startedAt   DateTime        @default(now())
   submittedAt DateTime?
+  
+  // Metadata for analytics
+  ipAddress   String?
+  userAgent   String?
+  
   answers     AttemptAnswer[]
+
+  @@index([userId])
+  @@index([quizId])
+  @@index([status])
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
 }
 
 model AttemptAnswer {
-  id          String        @id @default(cuid())
+  id          String          @id @default(cuid())
+  
   attemptId   String
-  attempt     QuizAttempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  questionId  Int
-  question    Question      @relation(fields: [questionId], references: [id], onDelete: Restrict)
-  optionId    Int
-  option      Option        @relation(fields: [optionId], references: [id], onDelete: Restrict)
+  attempt     QuizAttempt     @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  
+  questionId  String
+  question    Question        @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  
+  optionId    String?         // Nullable if question type is short answer or user skipped
+  option      Option?         @relation(fields: [optionId], references: [id], onDelete: Restrict)
+  
+  isCorrect   Boolean?        // Stored here to preserve history even if admin changes correct answer later
+  pointsAwarded Int           @default(0)
+  
+  createdAt   DateTime        @default(now())
 
-  @@unique([attemptId, questionId])
+  @@unique([attemptId, questionId]) // User can only answer a question once per attempt
+  @@index([attemptId])
 }
