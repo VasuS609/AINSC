@@ -1,49 +1,60 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-model Questions {
-  id          Int          @id @default(autoincrement())
-  question    String
+model User {
+  id          String        @id @default(cuid())
+  email       String        @unique
+  createdAt   DateTime      @default(now())
+  attempts    QuizAttempt[]
+}
+
+model Question {
+  id          Int           @id @default(autoincrement())
+  text        String
   order       Int
-  option      Option[]
-  results     QuizResult[] 
-  createdAt   DateTime     @default(now())
+  options     Option[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 }
 
 model Option {
-  id             Int          @id @default(autoincrement())
-  text           String
-  emoji          String
-  questionId     Int
-  question       Questions    @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  tags           Json
-  order          Int
-  selectedIn     QuizResult[]
+  id          Int           @id @default(autoincrement())
+  questionId  Int
+  question    Question      @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text        String
+  emoji       String?
+  tags        Json?
+  order       Int
+  isCorrect   Boolean       @default(false)
+  answers     AttemptAnswer[]
+
+  @@unique([questionId, order])
 }
 
-model Topic {
-  id        Int      @id @default(autoincrement())
-  name      String
-  topics    String
-  funfact   String
-  createdAt DateTime @default(now())
+model QuizAttempt {
+  id          String        @id @default(cuid())
+  userId      String?
+  user        User?         @relation(fields: [userId], references: [id])
+  score       Int           @default(0)
+  weakArea    String?
+  startedAt   DateTime      @default(now())
+  submittedAt DateTime?
+  answers     AttemptAnswer[]
 }
 
-model QuizResult {
-  id             Int        @id @default(autoincrement())
-  question       Questions[]
-  selectedOption Option[]
-  correctAnswer  Answer[]
-  weakArea       String
-}
+model AttemptAnswer {
+  id          String        @id @default(cuid())
+  attemptId   String
+  attempt     QuizAttempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId  Int
+  question    Question      @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  optionId    Int
+  option      Option        @relation(fields: [optionId], references: [id], onDelete: Restrict)
 
-model Answer {
-  id           Int         @id @default(autoincrement())
-  quizResults  QuizResult[]
+  @@unique([attemptId, questionId])
 }
