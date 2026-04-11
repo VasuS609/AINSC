@@ -21,4 +21,5 @@ export function createApp(){
 
   app.use(notFound);//run if no routes found;
   app.use(errorHandler); //catches any thrown error
+  return app;
 }
