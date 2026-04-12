@@ -8,7 +8,7 @@ export function ok(
   message: string = "Success",
   status: number = 200
 ) {
-  return res.status(200).json({
+  return res.status(status).json({
     success: true,
     data,
     message,

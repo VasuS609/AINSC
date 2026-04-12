@@ -14,7 +14,7 @@ export function createApp(){
     credentials: true
   }))
  
-  app.use(express()); //parse json req
+  app.use(express.json()); //parse json req
   app.use(cookieParser()); //parse cookies from req.headers
 
   app.use('/api', routes); //all routes live under /api

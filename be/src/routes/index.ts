@@ -1,13 +1,8 @@
-import express from 'express';
+import { Router } from 'express';
+import questionRoutes from '../modules/question/questions.routes.js';
 
-const app = express();
+const router = Router();
 
-app.use(express.json());
+router.use('/questions', questionRoutes);
 
-app.get('/', (req, res) => {
-  res.send('Hello World!');
-});
-
-app.listen(3000, () => {
-  console.log('Server is running on port 3000');
-});
+export default router;

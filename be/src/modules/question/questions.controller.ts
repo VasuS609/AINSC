@@ -15,9 +15,13 @@ export const questionController = {
 
   async getById(req: Request, res: Response, next: NextFunction) {
     try {
-      const id = Number(req.params.id);
+      let id = req.params.id;
 
-      if (isNaN(id)) {
+      if (Array.isArray(id)) {
+        id = id[0];
+      }
+
+      if (!id) {
         return fail(res, 400, "Invalid ID");
       }
 

@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { quizController } from "./quiz.controller.js";
+import { validate } from "../../middleware/validate.js";
+import { submitQuizSchema } from "./quiz.schema.js";
+
+const router = Router();
+
+router.post("/submit", validate(submitQuizSchema), quizController.submit);
+
+export default router;
