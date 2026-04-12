@@ -2,14 +2,19 @@
 
 import type { Response } from "express";
 
-export function ok(res: Response, data: unknown, message:"Success"){
-  return res
-  .status(200)
-  .json({
-    success: true,data, message
+export function ok(
+  res: Response,
+  data: unknown,
+  message: string = "Success",
+  status: number = 200
+) {
+  return res.status(200).json({
+    success: true,
+    data,
+    message,
+    status
   });
 }
-
 export function fail(res: Response, status:number, message: string, code?: string){
   return res.status(status).json({
     success: false,
