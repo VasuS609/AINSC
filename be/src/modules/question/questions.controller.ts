@@ -1,7 +1,6 @@
-//only work is to read req, provide res, no db call/ no business call
-
 import type { Request, Response, NextFunction } from "express";
 import { questionService } from "./questions.service.js";
+import { createQuestionSchema } from "./questions.schema.js";
 import { ok, fail } from "../../utils/server.js";
 
 export const questionController = {
@@ -14,10 +13,32 @@ export const questionController = {
     }
   },
 
+  async getById(req: Request, res: Response, next: NextFunction) {
+    try {
+      const id = Number(req.params.id);
+
+      if (isNaN(id)) {
+        return fail(res, 400, "Invalid ID");
+      }
+
+      const question = await questionService.getById(id);
+
+      if (!question) {
+        return fail(res, 404, "Question not found");
+      }
+
+      return ok(res, question);
+    } catch (e) {
+      return next(e);
+    }
+  },
+
   async create(req: Request, res: Response, next: NextFunction) {
     try {
-      const questions = await questionService.create(req.body);
-      return ok(res, questions, "Question created", 201);
+      const validated = createQuestionSchema.parse(req.body);
+      const question = await questionService.create(validated);
+
+      return ok(res, question, "Question created", 201);
     } catch (e) {
       return next(e);
     }
