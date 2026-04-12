@@ -1,5 +1,5 @@
 import { quizRepo } from "./quiz.repo.js";
-import { SubmitQuizInput } from "./quiz.schema.js";
+import type { SubmitQuizInput } from "./quiz.schema.js";
 
 export const quizService = {
   async submit(input: SubmitQuizInput, userId?: string) {
@@ -12,7 +12,6 @@ export const quizService = {
     const optionMap = new Map(options.map((o) => [o.id, o]));
 
     let score = 0;
-    const incorrectTags: string[] = [];
 
     for (const answer of input.answers) {
       const option = optionMap.get(answer.optionId);
@@ -20,20 +19,12 @@ export const quizService = {
 
       if (option.isCorrect) {
         score++;
-      } else {
-        // Collect tags from wrong answers to find weak areas
-        const tags = option.tags as Record | null;
-        if (tags?.topic) incorrectTags.push(tags.topic);
       }
     }
 
-    // Find the most common tag among wrong answers
-    const weakArea = getMostFrequent(incorrectTags);
-
     const attempt = await quizRepo.saveAttempt({
-      userId,
+      ...(userId && { userId }),
       score,
-      weakArea,
       answers: input.answers,
     });
 
@@ -41,7 +32,6 @@ export const quizService = {
       attemptId: attempt.id,
       score,
       total: input.answers.length,
-      weakArea,
     };
   },
 };
@@ -50,5 +40,6 @@ function getMostFrequent(arr: string[]): string | undefined {
   if (!arr.length) return undefined;
   const freq = new Map();
   for (const item of arr) freq.set(item, (freq.get(item) ?? 0) + 1);
-  return [...freq.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const sorted = [...freq.entries()].sort((a, b) => b[1] - a[1]);
+  return sorted[0]?.[0];
 }

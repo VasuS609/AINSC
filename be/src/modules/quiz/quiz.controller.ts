@@ -1,16 +1,14 @@
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { quizService } from "./quiz.service.js";
-import { ok } from "../../utils/http.js";
+import { ok } from "../../utils/server.js";
 
 export const quizController = {
   async submit(req: Request, res: Response, next: NextFunction) {
     try {
-      // req.user will be set by auth middleware later
-      const userId = req.user?.id;
-      const result = await quizService.submit(req.body, userId);
-      ok(res, result, "Quiz submitted");
+      const result = await quizService.submit(req.body);
+      return ok(res, result, "Quiz submitted");
     } catch (err) {
-      next(err);
+      return next(err);
     }
   },
 };

@@ -1,15 +1,14 @@
-import { prisma } from "../../config/db.js";
+import { prisma } from "../../lib/prisma.js";
 
 export const quizRepo = {
   // Fetch options for all submitted questionIds so we can score
-  async getOptionsByIds(optionIds: number[]) {
+  async getOptionsByIds(optionIds: string[]) {
     return prisma.option.findMany({
       where: { id: { in: optionIds } },
       select: {
         id: true,
         isCorrect: true,
         questionId: true,
-        tags: true,
       },
     });
   },
@@ -19,18 +18,25 @@ export const quizRepo = {
     userId?: string;
     score: number;
     weakArea?: string;
-    answers: { questionId: number; optionId: number }[];
+    answers: { questionId: string; optionId: string }[];
   }) {
-    return prisma.quizAttempt.create({
-      data: {
-        userId: data.userId,
-        score: data.score,
-        weakArea: data.weakArea,
-        submittedAt: new Date(),
-        answers: {
-          create: data.answers,
-        },
+    const createData: any = {
+      score: data.score,
+      submittedAt: new Date(),
+      answers: {
+        create: data.answers.map((a) => ({
+          questionId: a.questionId,
+          optionId: a.optionId,
+        })),
       },
+    };
+
+    if (data.userId) {
+      createData.userId = data.userId;
+    }
+
+    return prisma.quizAttempt.create({
+      data: createData,
       include: { answers: true },
     });
   },
