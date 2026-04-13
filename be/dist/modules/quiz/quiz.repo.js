@@ -1,0 +1,35 @@
+import { prisma } from "../../lib/prisma.js";
+export const quizRepo = {
+    // Fetch options for all submitted questionIds so we can score
+    async getOptionsByIds(optionIds) {
+        return prisma.option.findMany({
+            where: { id: { in: optionIds } },
+            select: {
+                id: true,
+                isCorrect: true,
+                questionId: true,
+            },
+        });
+    },
+    // Save the full attempt and all answers in one transaction
+    async saveAttempt(data) {
+        const createData = {
+            score: data.score,
+            submittedAt: new Date(),
+            answers: {
+                create: data.answers.map((a) => ({
+                    questionId: a.questionId,
+                    optionId: a.optionId,
+                })),
+            },
+        };
+        if (data.userId) {
+            createData.userId = data.userId;
+        }
+        return prisma.quizAttempt.create({
+            data: createData,
+            include: { answers: true },
+        });
+    },
+};
+//# sourceMappingURL=quiz.repo.js.map

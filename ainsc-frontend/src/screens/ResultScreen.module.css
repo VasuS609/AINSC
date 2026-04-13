@@ -1,0 +1,322 @@
+.wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ─── Score hero ─────────────────────────────────────────────────────────────── */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: fadeUp 0.4s ease forwards;
+}
+
+.scoreRing {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 5px solid;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.ring_success { border-color: var(--success); background: var(--success-bg); }
+.ring_medium  { border-color: var(--accent);  background: var(--accent-light); }
+.ring_warn    { border-color: #ba7517;         background: #faeeda; }
+.ring_danger  { border-color: var(--danger);   background: var(--danger-bg); }
+
+[data-theme='dark'] .ring_warn { background: #2a1e0a; border-color: #ef9f27; }
+
+.scoreNum {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.scorePct {
+  font-size: 20px;
+  color: var(--text-secondary);
+  margin-left: 2px;
+}
+
+.gradeLabel {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.subjectLabel {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.statRow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 0;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.statDivider {
+  width: 1px;
+  height: 36px;
+  background: var(--border);
+}
+
+.statNum {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.statCorrect { color: var(--success); }
+.statWrong   { color: var(--danger); }
+
+.statLabel {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ─── Section ────────────────────────────────────────────────────────────────── */
+
+.section {
+  animation: fadeUp 0.4s ease forwards;
+}
+
+.sectionLabel {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+/* ─── Weak area ──────────────────────────────────────────────────────────────── */
+
+.weakBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.weakIcon {
+  font-size: 20px;
+  margin-top: 1px;
+}
+
+.weakTitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.weakArea {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-transform: capitalize;
+}
+
+/* ─── Answer list ────────────────────────────────────────────────────────────── */
+
+.answerList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.answerRow {
+  border-radius: var(--radius-md);
+  padding: 16px;
+  border: 1px solid;
+  animation: fadeUp 0.35s ease both;
+}
+
+.answerCorrect {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.answerWrong {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+.answerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.answerNum {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.answerBadge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 100px;
+}
+
+.badgeCorrect { background: var(--success); color: white; }
+.badgeWrong   { background: var(--danger);  color: white; }
+
+.answerQ {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.answerDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.answerItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.answerItemLabel {
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.answerItemVal {
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+  line-height: 1.4;
+}
+
+.valCorrect { color: var(--success); }
+.valWrong   { color: var(--danger); }
+
+/* ─── Quote ──────────────────────────────────────────────────────────────────── */
+
+.quote {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+}
+
+.quoteText {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text-primary);
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+
+.quoteSource {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ─── Actions ────────────────────────────────────────────────────────────────── */
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.retryBtn {
+  flex: 1;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.retryBtn:active {
+  opacity: 0.88;
+  transform: scale(0.98);
+}
+
+.homeBtn {
+  flex: 1;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  transition: background var(--transition), transform var(--transition);
+}
+
+.homeBtn:active {
+  background: var(--bg-muted);
+  transform: scale(0.98);
+}
+
+/* ─── Loading screen (shared) ────────────────────────────────────────────────── */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
