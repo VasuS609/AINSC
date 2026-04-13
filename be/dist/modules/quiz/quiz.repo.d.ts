@@ -18,9 +18,9 @@ export declare const quizRepo: {
             id: string;
             createdAt: Date;
             questionId: string;
-            pointsAwarded: number;
-            attemptId: string;
             optionId: string | null;
+            attemptId: string;
+            pointsAwarded: number;
         }[];
     } & {
         id: string;

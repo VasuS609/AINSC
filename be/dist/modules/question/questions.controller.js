@@ -12,11 +12,16 @@ export const questionController = {
             const difficulty = parsedDifficulty === "EASY" || parsedDifficulty === "MEDIUM" || parsedDifficulty === "HARD"
                 ? parsedDifficulty
                 : undefined;
-            const filters = {
-                ...(typeof topicRaw === "string" ? { topic: topicRaw } : {}),
-                ...(Number.isFinite(count) ? { count } : {}),
-                ...(difficulty ? { difficulty } : {}),
-            };
+            const filters = {};
+            if (typeof topicRaw === "string") {
+                filters.topic = topicRaw;
+            }
+            if (typeof count === "number" && Number.isFinite(count)) {
+                filters.count = count;
+            }
+            if (difficulty) {
+                filters.difficulty = difficulty;
+            }
             const questions = await questionService.getAll(filters);
             return ok(res, questions);
         }

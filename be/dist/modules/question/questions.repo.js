@@ -28,20 +28,21 @@ export const questionRepo = {
         });
     },
     async create(input) {
-        return prisma.question.create({
-            data: {
-                text: input.text,
-                category: input.category,
-                difficulty: input.difficulty,
-                options: {
-                    create: input.options.map(o => ({
-                        text: o.text,
-                        order: o.order,
-                        isCorrect: o.isCorrect,
-                        emoji: o.emoji ?? null,
-                    })),
-                },
+        const data = {
+            text: input.text,
+            ...(input.category ? { category: input.category } : {}),
+            ...(input.difficulty ? { difficulty: input.difficulty } : {}),
+            options: {
+                create: input.options.map(o => ({
+                    text: o.text,
+                    order: o.order,
+                    isCorrect: o.isCorrect,
+                    emoji: o.emoji ?? null,
+                })),
             },
+        };
+        return prisma.question.create({
+            data,
         });
     },
 };
