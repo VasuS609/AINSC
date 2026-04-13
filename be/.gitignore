@@ -9,5 +9,12 @@ logs
 *.log
 *.tmp
 *.env 
+package-lock.json
+node_modules/
+dist/
+build/
+coverage/
+logs/
+
 
 /src/generated/prisma
