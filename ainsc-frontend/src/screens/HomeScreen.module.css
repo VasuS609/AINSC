@@ -35,14 +35,6 @@
   gap: 0;
 }
 
-.emblem {
-  font-size: 48px;
-  margin-bottom: 28px;
-  animation: fadeUp 0.5s ease forwards;
-  animation-delay: 0.1s;
-  opacity: 0;
-}
-
 .heading {
   font-family: var(--font-display);
   font-size: 52px;
@@ -88,7 +80,6 @@
   font-weight: 400;
   color: var(--text-primary);
   line-height: 1.7;
-  font-style: italic;
   margin-bottom: 10px;
 }
 
@@ -113,27 +104,7 @@
   margin-bottom: 14px;
 }
 
-.cta {
-  width: 100%;
-  background: var(--accent);
-  color: var(--accent-text);
-  font-size: 16px;
-  font-weight: 500;
-  padding: 18px 28px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  letter-spacing: 0.01em;
-  transition: opacity var(--transition), transform var(--transition);
-  box-shadow: var(--shadow-md);
-}
 
-.cta:active {
-  opacity: 0.85;
-  transform: scale(0.98);
-}
 
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(16px); }

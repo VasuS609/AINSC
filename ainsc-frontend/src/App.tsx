@@ -6,10 +6,12 @@ import { QuizScreen } from './screens/QuizScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { LoadingScreen } from './screens/LoadingScreen';
 import { fetchQuestions } from './services/api';
+import { SCREEN_NAMES } from './constants';
+import { logger } from './utils/logger';
 import type { Subject, Difficulty, QuestionCount, Question, AnswerRecord } from './types';
 
-// ─── Screen names — the app's entire navigation lives here ────────────────────
-type Screen = 'home' | 'subject' | 'loading' | 'quiz' | 'result';
+// ─── Type definitions ─────────────────────────────────────────────────────────
+type Screen = (typeof SCREEN_NAMES)[keyof typeof SCREEN_NAMES];
 
 interface QuizState {
   subject: Subject;
@@ -19,80 +21,94 @@ interface QuizState {
   answers: AnswerRecord[];
 }
 
+/**
+ * Main application component managing navigation and quiz state
+ */
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('home');
+  const [screen, setScreen] = useState<Screen>(SCREEN_NAMES.HOME as Screen);
   const [quizState, setQuizState] = useState<Partial<QuizState>>({});
 
-  // ─── Navigate to subject picker ───────────────────────────────────────────
-  const goToSubjects = useCallback(() => setScreen('subject'), []);
+  // ─── Navigation handlers ──────────────────────────────────────────────────
+  const goToSubjects = useCallback(() => {
+    logger.info('Navigating to subjects screen');
+    setScreen(SCREEN_NAMES.SUBJECT as Screen);
+  }, []);
 
-  // ─── User selected subject + settings → fetch questions ──────────────────
+  /**
+   * Initiate quiz: fetch questions and transition to quiz screen
+   */
   const startQuiz = useCallback(
     async (subject: Subject, difficulty: Difficulty, count: QuestionCount) => {
+      logger.info('Starting quiz', { subject: subject.id, difficulty, count });
       setQuizState({ subject, difficulty, count });
-      setScreen('loading');
+      setScreen(SCREEN_NAMES.LOADING as Screen);
 
       try {
         const questions = await fetchQuestions(subject.id, count, difficulty);
         setQuizState((prev) => ({ ...prev, questions }));
-        setScreen('quiz');
+        setScreen(SCREEN_NAMES.QUIZ as Screen);
+        logger.info('Questions loaded successfully', { count: questions.length });
       } catch (err) {
-        console.error('Failed to load questions:', err);
-        // In case of error, go back to subject screen
-        setScreen('subject');
+        logger.error('Failed to load questions', err);
+        setScreen(SCREEN_NAMES.SUBJECT as Screen);
         alert('Could not load questions. Please try again.');
       }
     },
     []
   );
 
-  // ─── Quiz completed → show results ───────────────────────────────────────
+  /**
+   * Handle quiz completion and show results
+   */
   const onQuizComplete = useCallback((answers: AnswerRecord[]) => {
+    logger.info('Quiz completed', { correct: answers.filter((a) => a.isCorrect).length, total: answers.length });
     setQuizState((prev) => ({ ...prev, answers }));
-    setScreen('result');
+    setScreen(SCREEN_NAMES.RESULT as Screen);
   }, []);
 
-  // ─── Retry same quiz ──────────────────────────────────────────────────────
+  /**
+   * Retry the current quiz
+   */
   const onRetry = useCallback(() => {
     const { subject, difficulty, count } = quizState;
     if (subject && difficulty && count) {
+      logger.info('Retrying quiz');
       startQuiz(subject, difficulty, count);
     }
   }, [quizState, startQuiz]);
 
+
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
     <ThemeProvider>
-      {screen === 'home' && (
-        <HomeScreen onStart={goToSubjects} />
-      )}
+      {screen === SCREEN_NAMES.HOME && <HomeScreen onStart={goToSubjects} />}
 
-      {screen === 'subject' && (
+      {screen === SCREEN_NAMES.SUBJECT && (
         <SubjectScreen
-          onBack={() => setScreen('home')}
+          onBack={() => setScreen(SCREEN_NAMES.HOME as Screen)}
           onStart={startQuiz}
         />
       )}
 
-      {screen === 'loading' && (
+      {screen === SCREEN_NAMES.LOADING && (
         <LoadingScreen subject={quizState.subject?.label ?? 'questions'} />
       )}
 
-      {screen === 'quiz' && quizState.questions && quizState.subject && (
+      {screen === SCREEN_NAMES.QUIZ && quizState.questions && quizState.subject && (
         <QuizScreen
           questions={quizState.questions}
           subjectLabel={quizState.subject.label}
           onComplete={onQuizComplete}
-          onQuit={() => setScreen('subject')}
+          onQuit={() => setScreen(SCREEN_NAMES.SUBJECT as Screen)}
         />
       )}
 
-      {screen === 'result' && quizState.answers && quizState.subject && (
+      {screen === SCREEN_NAMES.RESULT && quizState.answers && quizState.subject && (
         <ResultScreen
           answers={quizState.answers}
           subjectLabel={quizState.subject.label}
           onRetry={onRetry}
-          onHome={() => setScreen('home')}
+          onHome={() => setScreen(SCREEN_NAMES.HOME as Screen)}
         />
       )}
     </ThemeProvider>

@@ -1,29 +1,51 @@
 import type { Question, Difficulty, ApiResponse } from '../types';
 import { getQuestionsForSubject as getMockQuestions } from '../data';
+import { APP_CONFIG } from '../constants';
+import { logger } from '../utils/logger';
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
+const BASE_URL = APP_CONFIG.API_BASE_URL;
 
 // ─── Generic fetch wrapper ─────────────────────────────────────────────────────
-
+/**
+ * Centralized API request handler with error handling
+ */
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    ...options,
-  });
+  logger.info('API Request', { path, method: options?.method ?? 'GET' });
 
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err?.error?.message ?? `Request failed: ${res.status}`);
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      ...options,
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      logger.error('API Error Response', { status: res.status, error: err });
+      throw new Error(err?.error?.message ?? `Request failed: ${res.status}`);
+    }
+
+    const json: ApiResponse<T> = await res.json();
+    if (!json.success) {
+      logger.error('API Success=false', json);
+      throw new Error('API returned failure');
+    }
+
+    logger.info('API Success', { path });
+    return json.data;
+  } catch (err) {
+    logger.error('API Fetch Error', err);
+    throw err;
   }
-
-  const json: ApiResponse<T> = await res.json();
-  if (!json.success) throw new Error('API returned failure');
-  return json.data;
 }
 
 // ─── Questions API ─────────────────────────────────────────────────────────────
-
+/**
+ * Fetch questions from backend or fall back to mock data
+ * @param subjectId - Subject/topic ID
+ * @param count - Number of questions to fetch
+ * @param difficulty - Difficulty level filter
+ */
 export async function fetchQuestions(
   subjectId: string,
   count: number,
@@ -40,17 +62,19 @@ export async function fetchQuestions(
     if (questions.length > 0) {
       return questions;
     }
-  } catch {
-    // Fall back below.
+  } catch (error) {
+    logger.warn('Backend questions API failed, using mock data', error);
   }
 
-  // Keep app usable when backend/database is not ready or unseeded.
-  await new Promise((r) => setTimeout(r, 400));
+  // Fallback to mock data when backend/database is unavailable
+  await new Promise((r) => setTimeout(r, APP_CONFIG.MOCK_DATA_DELAY));
   return getMockQuestions(subjectId, count, difficulty);
 }
 
 // ─── Submit quiz result ────────────────────────────────────────────────────────
-
+/**
+ * Submit quiz answers for scoring
+ */
 export async function submitQuizResult(payload: {
   answers: { questionId: string | number; optionId: string | number }[];
 }): Promise<{ attemptId: string; score: number; weakArea?: string }> {
@@ -67,5 +91,4 @@ export async function submitQuizResult(payload: {
   });
 }
 
-// Export the raw fetch utility for future use
 export { apiFetch };

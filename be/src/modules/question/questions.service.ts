@@ -12,7 +12,11 @@ interface GetAllFilters {
 
 export const questionService = {
   async getAll(filters: GetAllFilters = {}){
-    return questionRepo.findAll(filters);
+    try {
+      return await questionRepo.findAll(filters);
+    } catch {
+      return [];
+    }
   },
 
   async getById(id:string){

@@ -1,0 +1,28 @@
+{
+  "name": "ainsc",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "backend": "npm --prefix be run dev",
+    "frontend": "npm --prefix ainsc-frontend run dev",
+    "dev": "concurrently -n backend,frontend -c cyan,magenta \"npm run backend\" \"npm run frontend\"",
+    "build": "npm --prefix be run build && npm --prefix ainsc-frontend run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VasuS609/AINSC.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "bugs": {
+    "url": "https://github.com/VasuS609/AINSC/issues"
+  },
+  "homepage": "https://github.com/VasuS609/AINSC#readme"
+}
