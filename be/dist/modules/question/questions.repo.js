@@ -1,13 +1,21 @@
 import { prisma } from "../../lib/prisma.js";
 export const questionRepo = {
-    async findAll() {
-        return prisma.question.findMany({
+    async findAll(filters = {}) {
+        const where = {
+            ...(filters.topic ? { category: filters.topic } : {}),
+            ...(filters.difficulty ? { difficulty: filters.difficulty } : {}),
+        };
+        const query = {
+            where,
+            ...(typeof filters.count === "number" ? { take: filters.count } : {}),
+            orderBy: { createdAt: "desc" },
             include: {
                 options: {
                     orderBy: { order: "asc" }
                 }
             }
-        });
+        };
+        return prisma.question.findMany(query);
     },
     async findById(id) {
         return prisma.question.findUnique({
@@ -23,13 +31,14 @@ export const questionRepo = {
         return prisma.question.create({
             data: {
                 text: input.text,
-                order: input.order,
+                category: input.category,
+                difficulty: input.difficulty,
                 options: {
                     create: input.options.map(o => ({
                         text: o.text,
                         order: o.order,
                         isCorrect: o.isCorrect,
-                        tags: o.tags,
+                        emoji: o.emoji ?? null,
                     })),
                 },
             },

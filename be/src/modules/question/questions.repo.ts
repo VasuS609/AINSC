@@ -14,16 +14,18 @@ export const questionRepo = {
       ...(filters.difficulty ? { difficulty: filters.difficulty } : {}),
     };
 
-    return prisma.question.findMany({
+    const query = {
       where,
-      take: filters.count,
-      orderBy: { createdAt: "desc" },
+      ...(typeof filters.count === "number" ? { take: filters.count } : {}),
+      orderBy: { createdAt: "desc" as const },
       include: {
         options: {
-          orderBy: { order: "asc" }
+          orderBy: { order: "asc" as const }
         }
       }
-    });
+    };
+
+    return prisma.question.findMany(query);
   },
 
   async findById(id: string) {
@@ -38,20 +40,22 @@ export const questionRepo = {
   },
 
   async create(input: CreateQuestionInput) {
-    return prisma.question.create({
-      data: {
-        text: input.text,
-        category: input.category,
-        difficulty: input.difficulty,
-        options: {
-          create: input.options.map(o => ({
-            text: o.text,
-            order: o.order,
-            isCorrect: o.isCorrect,
-            emoji: o.emoji,
-          })),
-        },
+    const data = {
+      text: input.text,
+      ...(input.category ? { category: input.category } : {}),
+      ...(input.difficulty ? { difficulty: input.difficulty } : {}),
+      options: {
+        create: input.options.map(o => ({
+          text: o.text,
+          order: o.order,
+          isCorrect: o.isCorrect,
+          emoji: o.emoji ?? null,
+        })),
       },
+    };
+
+    return prisma.question.create({
+      data,
     });
   },
 };

@@ -16,11 +16,23 @@ export const questionController = {
         ? parsedDifficulty
         : undefined;
 
-      const questions = await questionService.getAll({
-        topic: typeof topicRaw === "string" ? topicRaw : undefined,
-        count: Number.isFinite(count) ? count : undefined,
-        difficulty,
-      });
+      const filters: {
+        topic?: string;
+        count?: number;
+        difficulty?: "EASY" | "MEDIUM" | "HARD";
+      } = {};
+
+      if (typeof topicRaw === "string") {
+        filters.topic = topicRaw;
+      }
+      if (typeof count === "number" && Number.isFinite(count)) {
+        filters.count = count;
+      }
+      if (difficulty) {
+        filters.difficulty = difficulty;
+      }
+
+      const questions = await questionService.getAll(filters);
       return ok(res, questions);
     } catch (e) {
       return next(e);

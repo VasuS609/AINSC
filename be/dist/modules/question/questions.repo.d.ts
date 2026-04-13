@@ -1,10 +1,15 @@
 import type { CreateQuestionInput } from "./questions.schema.js";
+interface FindAllFilters {
+    topic?: string;
+    count?: number;
+    difficulty?: "EASY" | "MEDIUM" | "HARD";
+}
 export declare const questionRepo: {
-    findAll(): Promise<({
+    findAll(filters?: FindAllFilters): Promise<({
         options: {
             text: string;
-            order: number;
             emoji: string | null;
+            order: number;
             isCorrect: boolean;
             id: string;
             createdAt: Date;
@@ -14,9 +19,9 @@ export declare const questionRepo: {
     } & {
         type: import("@prisma/client").$Enums.QuestionType;
         text: string;
-        id: string;
-        difficulty: import("@prisma/client").$Enums.Difficulty;
         category: string | null;
+        difficulty: import("@prisma/client").$Enums.Difficulty;
+        id: string;
         points: number;
         createdAt: Date;
         updatedAt: Date;
@@ -24,8 +29,8 @@ export declare const questionRepo: {
     findById(id: string): Promise<({
         options: {
             text: string;
-            order: number;
             emoji: string | null;
+            order: number;
             isCorrect: boolean;
             id: string;
             createdAt: Date;
@@ -35,9 +40,9 @@ export declare const questionRepo: {
     } & {
         type: import("@prisma/client").$Enums.QuestionType;
         text: string;
-        id: string;
-        difficulty: import("@prisma/client").$Enums.Difficulty;
         category: string | null;
+        difficulty: import("@prisma/client").$Enums.Difficulty;
+        id: string;
         points: number;
         createdAt: Date;
         updatedAt: Date;
@@ -45,12 +50,13 @@ export declare const questionRepo: {
     create(input: CreateQuestionInput): Promise<{
         type: import("@prisma/client").$Enums.QuestionType;
         text: string;
-        id: string;
-        difficulty: import("@prisma/client").$Enums.Difficulty;
         category: string | null;
+        difficulty: import("@prisma/client").$Enums.Difficulty;
+        id: string;
         points: number;
         createdAt: Date;
         updatedAt: Date;
     }>;
 };
+export {};
 //# sourceMappingURL=questions.repo.d.ts.map

@@ -1,11 +1,11 @@
 import { z } from "zod";
 export const createQuestionSchema = z.object({
     text: z.string().min(1, "Question text is required"),
-    order: z.number().int().min(1),
+    category: z.string().optional(),
+    difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
     options: z.array(z.object({
         text: z.string().min(1),
         emoji: z.string().optional(),
-        tags: z.record(z.string(), z.string()).optional(),
         order: z.number().int().min(1),
         isCorrect: z.boolean().default(false),
     }))

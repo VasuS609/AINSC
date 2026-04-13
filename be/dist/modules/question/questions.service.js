@@ -2,8 +2,8 @@
 //never touches req rs, pure fn take and return data
 import { questionRepo } from "./questions.repo.js";
 export const questionService = {
-    async getAll() {
-        return questionRepo.findAll();
+    async getAll(filters = {}) {
+        return questionRepo.findAll(filters);
     },
     async getById(id) {
         const question = await questionRepo.findById(id);

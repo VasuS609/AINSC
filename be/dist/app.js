@@ -6,9 +6,10 @@ import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/error.js';
 export function createApp() {
     const app = express();
+    const allowedOrigin = process.env.DOMAIN ?? "http://localhost:5173";
     //connects fe origin to call this api with cookies
     app.use(cors({
-        origin: process.env.DOMAIN, //like http://localhose:5173
+        origin: allowedOrigin, //like http://localhost:5173
         credentials: true
     }));
     app.use(express.json()); //parse json req
