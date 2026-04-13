@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { Question, AnswerRecord } from '../types';
+import type { Question, AnswerRecord, EntityId } from '../types';
 import styles from './QuizScreen.module.css';
 
 interface Props {
@@ -14,7 +14,7 @@ type AnswerState = 'idle' | 'correct' | 'wrong';
 export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Props) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerRecord[]>([]);
-  const [pickedId, setPickedId] = useState<number | null>(null);
+  const [pickedId, setPickedId] = useState<EntityId | null>(null);
   const [state, setState] = useState<AnswerState>('idle');
   const [showNext, setShowNext] = useState(false);
 
@@ -29,7 +29,7 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
     setShowNext(false);
   }, [index]);
 
-  const handlePick = (optionId: number) => {
+  const handlePick = (optionId: EntityId) => {
     if (state !== 'idle') return; // already answered
     setPickedId(optionId);
 
@@ -61,7 +61,7 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
     }
   };
 
-  const getOptionClass = (optionId: number) => {
+  const getOptionClass = (optionId: EntityId) => {
     if (state === 'idle') return styles.option;
     if (optionId === pickedId) {
       return `${styles.option} ${state === 'correct' ? styles.correct : styles.wrong}`;

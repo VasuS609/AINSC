@@ -29,35 +29,37 @@ export async function fetchQuestions(
   count: number,
   difficulty: Difficulty
 ): Promise<Question[]> {
-  // ─── Switch to real backend when ready ────────────────────────────
-  // Uncomment this block and remove mock below once backend is live:
-  //
-  // const params = new URLSearchParams({
-  //   topic: subjectId,
-  //   count: String(count),
-  //   ...(difficulty !== 'all' && { difficulty }),
-  // });
-  // return apiFetch<Question[]>(`/questions?${params}`);
+  const params = new URLSearchParams({
+    topic: subjectId,
+    count: String(count),
+    ...(difficulty !== 'all' && { difficulty }),
+  });
 
-  // ─── Mock data (no backend needed) ───────────────────────────────
-  await new Promise((r) => setTimeout(r, 600)); // simulate network delay
-  return getMockQuestions(subjectId, count, difficulty);
+  try {
+    return await apiFetch<Question[]>(`/questions?${params}`);
+  } catch {
+    // Keep app usable when backend/database is not ready.
+    await new Promise((r) => setTimeout(r, 400));
+    return getMockQuestions(subjectId, count, difficulty);
+  }
 }
 
 // ─── Submit quiz result ────────────────────────────────────────────────────────
 
 export async function submitQuizResult(payload: {
-  answers: { questionId: number; optionId: number }[];
+  answers: { questionId: string | number; optionId: string | number }[];
 }): Promise<{ attemptId: string; score: number; weakArea?: string }> {
-  // Uncomment when backend is live:
-  // return apiFetch('/quiz/submit', {
-  //   method: 'POST',
-  //   body: JSON.stringify(payload),
-  // });
+  const normalizedPayload = {
+    answers: payload.answers.map((a) => ({
+      questionId: String(a.questionId),
+      optionId: String(a.optionId),
+    })),
+  };
 
-  // Mock response
-  await new Promise((r) => setTimeout(r, 300));
-  return { attemptId: 'mock-' + Date.now(), score: 0 };
+  return apiFetch('/quiz/submit', {
+    method: 'POST',
+    body: JSON.stringify(normalizedPayload),
+  });
 }
 
 // Export the raw fetch utility for future use

@@ -4,9 +4,15 @@
 import { questionRepo } from "./questions.repo.js";
 import type { CreateQuestionInput } from "./questions.schema.js";
 
+interface GetAllFilters {
+  topic?: string;
+  count?: number;
+  difficulty?: "EASY" | "MEDIUM" | "HARD";
+}
+
 export const questionService = {
-  async getAll(){
-    return questionRepo.findAll();
+  async getAll(filters: GetAllFilters = {}){
+    return questionRepo.findAll(filters);
   },
 
   async getById(id:string){

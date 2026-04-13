@@ -7,10 +7,10 @@
   {
     text: "question",
     Option:[
-      {text: "string"},
-      {text: "string"},
-      {text: "string"},
-      {text: "string"}
+      {text: "string", order: 1, isCorrect: true},
+      {text: "string", order: 2, isCorrect: false},
+      {text: "string", order: 3, isCorrect: false},
+      {text: "string", order: 4, isCorrect: false}
     ]
   }
  ];

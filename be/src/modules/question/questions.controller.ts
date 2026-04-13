@@ -6,7 +6,21 @@ import { ok, fail } from "../../utils/server.js";
 export const questionController = {
   async getAll(req: Request, res: Response, next: NextFunction) {
     try {
-      const questions = await questionService.getAll();
+      const countRaw = Array.isArray(req.query.count) ? req.query.count[0] : req.query.count;
+      const topicRaw = Array.isArray(req.query.topic) ? req.query.topic[0] : req.query.topic;
+      const difficultyRaw = Array.isArray(req.query.difficulty) ? req.query.difficulty[0] : req.query.difficulty;
+
+      const count = typeof countRaw === "string" ? Number.parseInt(countRaw, 10) : undefined;
+      const parsedDifficulty = typeof difficultyRaw === "string" ? difficultyRaw.toUpperCase() : undefined;
+      const difficulty = parsedDifficulty === "EASY" || parsedDifficulty === "MEDIUM" || parsedDifficulty === "HARD"
+        ? parsedDifficulty
+        : undefined;
+
+      const questions = await questionService.getAll({
+        topic: typeof topicRaw === "string" ? topicRaw : undefined,
+        count: Number.isFinite(count) ? count : undefined,
+        difficulty,
+      });
       return ok(res, questions);
     } catch (e) {
       return next(e);

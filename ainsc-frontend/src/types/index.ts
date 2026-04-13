@@ -2,9 +2,10 @@
 
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'all';
 export type QuestionCount = 10 | 20 | 50;
+export type EntityId = string | number;
 
 export interface Option {
-  id: number;
+  id: EntityId;
   text: string;
   emoji?: string;
   isCorrect: boolean;
@@ -12,7 +13,7 @@ export interface Option {
 }
 
 export interface Question {
-  id: number;
+  id: EntityId;
   text: string;
   order: number;
   options: Option[];
@@ -30,9 +31,9 @@ export interface Subject {
 // ─── Quiz session ─────────────────────────────────────────────────────────────
 
 export interface AnswerRecord {
-  questionId: number;
+  questionId: EntityId;
   questionText: string;
-  chosenOptionId: number;
+  chosenOptionId: EntityId;
   chosenOptionText: string;
   correctOptionText: string;
   isCorrect: boolean;

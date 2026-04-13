@@ -1,9 +1,23 @@
 import { prisma } from "../../lib/prisma.js";
 import type { CreateQuestionInput } from "./questions.schema.js";
 
+interface FindAllFilters {
+  topic?: string;
+  count?: number;
+  difficulty?: "EASY" | "MEDIUM" | "HARD";
+}
+
 export const questionRepo = {
-  async findAll() {
+  async findAll(filters: FindAllFilters = {}) {
+    const where = {
+      ...(filters.topic ? { category: filters.topic } : {}),
+      ...(filters.difficulty ? { difficulty: filters.difficulty } : {}),
+    };
+
     return prisma.question.findMany({
+      where,
+      take: filters.count,
+      orderBy: { createdAt: "desc" },
       include: {
         options: {
           orderBy: { order: "asc" }
@@ -27,13 +41,14 @@ export const questionRepo = {
     return prisma.question.create({
       data: {
         text: input.text,
-        order: input.order,
+        category: input.category,
+        difficulty: input.difficulty,
         options: {
           create: input.options.map(o => ({
             text: o.text,
             order: o.order,
             isCorrect: o.isCorrect,
-            tags: o.tags,
+            emoji: o.emoji,
           })),
         },
       },
