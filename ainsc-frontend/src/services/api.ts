@@ -36,12 +36,17 @@ export async function fetchQuestions(
   });
 
   try {
-    return await apiFetch<Question[]>(`/questions?${params}`);
+    const questions = await apiFetch<Question[]>(`/questions?${params}`);
+    if (questions.length > 0) {
+      return questions;
+    }
   } catch {
-    // Keep app usable when backend/database is not ready.
-    await new Promise((r) => setTimeout(r, 400));
-    return getMockQuestions(subjectId, count, difficulty);
+    // Fall back below.
   }
+
+  // Keep app usable when backend/database is not ready or unseeded.
+  await new Promise((r) => setTimeout(r, 400));
+  return getMockQuestions(subjectId, count, difficulty);
 }
 
 // ─── Submit quiz result ────────────────────────────────────────────────────────
