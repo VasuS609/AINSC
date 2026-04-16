@@ -3,8 +3,8 @@ export function notFound(req, res) {
         success: false,
         error: {
             code: "NOT_FOUND",
-            message: `Route ${req.method} ${req.path} not found`
-        }
+            message: `Route ${req.method} ${req.path} not found`,
+        },
     });
 }
 //# sourceMappingURL=notFound.js.map

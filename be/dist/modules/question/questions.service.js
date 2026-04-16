@@ -1,5 +1,3 @@
-//bussiness logic, add caching, filter by tags, randomizing order
-//never touches req rs, pure fn take and return data
 import { questionRepo } from "./questions.repo.js";
 export const questionService = {
     async getAll(filters = {}) {
@@ -19,6 +17,6 @@ export const questionService = {
     },
     async create(input) {
         return questionRepo.create(input);
-    }
+    },
 };
 //# sourceMappingURL=questions.service.js.map

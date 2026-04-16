@@ -10,35 +10,48 @@ interface Props {
   onHome: () => void;
 }
 
+function getGrade(percentage: number) {
+  if (percentage >= 80) return { label: 'Excellent', color: 'success' as const };
+  if (percentage >= 60) return { label: 'Good', color: 'medium' as const };
+  if (percentage >= 40) return { label: 'Average', color: 'warn' as const };
+  return { label: 'Needs Work', color: 'danger' as const };
+}
+
+function getWeakArea(answers: AnswerRecord[]) {
+  const counts = new Map<string, number>();
+
+  for (const answer of answers) {
+    if (answer.isCorrect || !answer.topic) continue;
+    counts.set(answer.topic, (counts.get(answer.topic) ?? 0) + 1);
+  }
+
+  let topTopic: string | null = null;
+  let topCount = 0;
+
+  for (const [topic, count] of counts) {
+    if (count > topCount) {
+      topTopic = topic;
+      topCount = count;
+    }
+  }
+
+  return topTopic;
+}
+
 export function ResultScreen({ answers, subjectLabel, onRetry, onHome }: Props) {
-  const quote = useMemo(() => getRandomQuote(), []);
+  const quote = useMemo(getRandomQuote, []);
 
   const total = answers.length;
   const correct = answers.filter((a) => a.isCorrect).length;
   const incorrect = total - correct;
   const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
 
-  // Find weak area: most common topic among wrong answers
-  const weakArea = useMemo(() => {
-    const wrongTopics = answers
-      .filter((a) => !a.isCorrect && a.topic)
-      .map((a) => a.topic!);
-    if (!wrongTopics.length) return null;
-    const freq = new Map<string, number>();
-    for (const t of wrongTopics) freq.set(t, (freq.get(t) ?? 0) + 1);
-    return [...freq.entries()].sort((a, b) => b[1] - a[1])[0][0];
-  }, [answers]);
-
-  const grade =
-    percentage >= 80 ? { label: 'Excellent', color: 'success' } :
-    percentage >= 60 ? { label: 'Good', color: 'medium' } :
-    percentage >= 40 ? { label: 'Average', color: 'warn' } :
-    { label: 'Needs Work', color: 'danger' };
+  const weakArea = useMemo(() => getWeakArea(answers), [answers]);
+  const grade = getGrade(percentage);
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.scroll}>
-        {/* Score hero */}
         <section className={styles.hero}>
           <div className={`${styles.scoreRing} ${styles[`ring_${grade.color}`]}`}>
             <span className={styles.scoreNum}>{percentage}</span>
@@ -65,7 +78,6 @@ export function ResultScreen({ answers, subjectLabel, onRetry, onHome }: Props) 
           </div>
         </section>
 
-        {/* Weak area */}
         {weakArea && (
           <section className={styles.section}>
             <p className={styles.sectionLabel}>Weak Area</p>
@@ -79,7 +91,6 @@ export function ResultScreen({ answers, subjectLabel, onRetry, onHome }: Props) 
           </section>
         )}
 
-        {/* Answer breakdown */}
         <section className={styles.section}>
           <p className={styles.sectionLabel}>Answer Review</p>
           <div className={styles.answerList}>
@@ -117,7 +128,6 @@ export function ResultScreen({ answers, subjectLabel, onRetry, onHome }: Props) 
           </div>
         </section>
 
-        {/* Motivational quote */}
         <section className={styles.section}>
           <blockquote className={styles.quote}>
             <p className={styles.quoteText}>"{quote.text}"</p>
@@ -125,7 +135,6 @@ export function ResultScreen({ answers, subjectLabel, onRetry, onHome }: Props) 
           </blockquote>
         </section>
 
-        {/* Actions */}
         <section className={styles.actions}>
           <button className={styles.retryBtn} onClick={onRetry}>
             Try Again

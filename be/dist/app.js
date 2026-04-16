@@ -6,17 +6,16 @@ import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/error.js';
 export function createApp() {
     const app = express();
-    const allowedOrigin = process.env.DOMAIN ?? "http://localhost:5173";
-    //connects fe origin to call this api with cookies
+    const allowedOrigin = process.env.DOMAIN ?? 'http://localhost:5173';
     app.use(cors({
-        origin: allowedOrigin, //like http://localhost:5173
-        credentials: true
+        origin: allowedOrigin,
+        credentials: true,
     }));
-    app.use(express.json()); //parse json req
-    app.use(cookieParser()); //parse cookies from req.headers
-    app.use('/api', routes); //all routes live under /api
-    app.use(notFound); //run if no routes found;
-    app.use(errorHandler); //catches any thrown error
+    app.use(express.json());
+    app.use(cookieParser());
+    app.use('/api', routes);
+    app.use(notFound);
+    app.use(errorHandler);
     return app;
 }
 //# sourceMappingURL=app.js.map

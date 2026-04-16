@@ -1,5 +1,3 @@
-//every controller will use this -> instead of writing res.json manually -> consitent behavious, fe will get same structure throughout
-
 import type { Response } from "express";
 
 export function ok(
@@ -12,12 +10,13 @@ export function ok(
     success: true,
     data,
     message,
-    status
+    status,
   });
 }
-export function fail(res: Response, status:number, message: string, code?: string){
+
+export function fail(res: Response, status: number, message: string, code?: string) {
   return res.status(status).json({
     success: false,
-    error:{ code: code?? "ERROR", message},
+    error: { code: code ?? "ERROR", message },
   });
 }

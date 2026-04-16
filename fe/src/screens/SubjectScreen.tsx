@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { SUBJECTS } from '../data';
 import type { Difficulty, QuestionCount, Subject } from '../types';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { QUESTION_COUNT_OPTIONS } from '../constants/ui';
+import { SUBJECTS } from '../data';
 import styles from './SubjectScreen.module.css';
 
 interface Props {
@@ -16,16 +17,10 @@ const DIFFICULTIES: { value: Difficulty; label: string }[] = [
   { value: 'hard', label: 'Hard' },
 ];
 
-const COUNTS: QuestionCount[] = [10, 20, 50];
-
 export function SubjectScreen({ onBack, onStart }: Props) {
   const [difficulty, setDifficulty] = useState<Difficulty>('all');
-  const [count, setCount] = useState<QuestionCount>(10);
+  const [count, setCount] = useState<QuestionCount>(QUESTION_COUNT_OPTIONS[0]);
   const [selected, setSelected] = useState<Subject | null>(null);
-
-  const handleSubjectTap = (subject: Subject) => {
-    setSelected(subject);
-  };
 
   const handleStart = () => {
     if (!selected) return;
@@ -66,7 +61,7 @@ export function SubjectScreen({ onBack, onStart }: Props) {
         <section className={styles.section}>
           <p className={styles.label}>Questions</p>
           <div className={styles.countRow}>
-            {COUNTS.map((c) => (
+            {QUESTION_COUNT_OPTIONS.map((c) => (
               <button
                 key={c}
                 className={`${styles.countBtn} ${count === c ? styles.countActive : ''}`}
@@ -86,7 +81,7 @@ export function SubjectScreen({ onBack, onStart }: Props) {
               <button
                 key={s.id}
                 className={`${styles.subjectCard} ${selected?.id === s.id ? styles.subjectActive : ''}`}
-                onClick={() => handleSubjectTap(s)}
+                onClick={() => setSelected(s)}
                 style={{ animationDelay: `${i * 0.05}s` }}
               >
                 <span className={styles.subjectIcon}>{s.icon}</span>

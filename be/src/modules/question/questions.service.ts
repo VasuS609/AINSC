@@ -1,6 +1,3 @@
-//bussiness logic, add caching, filter by tags, randomizing order
-//never touches req rs, pure fn take and return data
-
 import { questionRepo } from "./questions.repo.js";
 import type { CreateQuestionInput } from "./questions.schema.js";
 
@@ -11,7 +8,7 @@ interface GetAllFilters {
 }
 
 export const questionService = {
-  async getAll(filters: GetAllFilters = {}){
+  async getAll(filters: GetAllFilters = {}) {
     try {
       return await questionRepo.findAll(filters);
     } catch {
@@ -19,15 +16,15 @@ export const questionService = {
     }
   },
 
-  async getById(id:string){
+  async getById(id: string) {
     const question = await questionRepo.findById(id);
-    if(!question){
+    if (!question) {
       throw new Error(`Question ${id} not found`);
     }
     return question;
   },
 
-  async create(input: CreateQuestionInput){
+  async create(input: CreateQuestionInput) {
     return questionRepo.create(input);
-  }
-}
+  },
+};

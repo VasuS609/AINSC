@@ -1,4 +1,3 @@
-//validate before the controller 
 import { Router } from "express";
 import { questionController } from "./questions.controller.js";
 import { validate } from "../../middleware/validate.js";

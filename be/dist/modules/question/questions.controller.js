@@ -1,5 +1,4 @@
 import { questionService } from "./questions.service.js";
-import { createQuestionSchema } from "./questions.schema.js";
 import { ok, fail } from "../../utils/server.js";
 export const questionController = {
     async getAll(req, res, next) {
@@ -50,8 +49,7 @@ export const questionController = {
     },
     async create(req, res, next) {
         try {
-            const validated = createQuestionSchema.parse(req.body);
-            const question = await questionService.create(validated);
+            const question = await questionService.create(req.body);
             return ok(res, question, "Question created", 201);
         }
         catch (e) {

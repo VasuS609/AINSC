@@ -1,6 +1,6 @@
 import { ThemeToggle } from '../components/ThemeToggle';
-import { Button, Icon } from '../components/common';
-import { APP_TITLE } from '../constants';
+import { Button } from '../components/common/Button';
+import { APP_TITLE } from '../constants/app';
 import styles from './HomeScreen.module.css';
 import img from '../assets/ship.png';
 
@@ -14,23 +14,18 @@ interface HomeScreenProps {
 export function HomeScreen({ onStart }: HomeScreenProps) {
   return (
     <div className={styles.wrapper}>
-      {/* Header bar with branding and theme toggle */}
       <header className={styles.header}>
         <span className={styles.badge}>{APP_TITLE}</span>
         <ThemeToggle />
       </header>
 
-      {/* Hero section with emblem and quote */}
       <main className={styles.hero}>
-        {/* Navy emblem emoji */}
         <div className={styles.emblem} aria-hidden>
           <img src={img} alt="Navy Emblem" />
         </div>
 
-        {/* Main heading */}
         <h1 className={styles.heading}>{APP_TITLE}</h1>
 
-        {/* Motivational quote */}
         <blockquote className={styles.quote}>
           <p className={styles.quoteText}>
             "You are only entitled to the action,<br />never to its fruits."
@@ -39,12 +34,13 @@ export function HomeScreen({ onStart }: HomeScreenProps) {
         </blockquote>
       </main>
 
-      {/* Call-to-action footer */}
       <footer className={styles.footer}>
         <p className={styles.footerHint}>Select a subject and start practising</p>
         <Button variant="primary" onClick={onStart}>
           <span>Select Subject</span>
-          <Icon name="arrow-right" ariaHidden />
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
         </Button>
       </footer>
     </div>

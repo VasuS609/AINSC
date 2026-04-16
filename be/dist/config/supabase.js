@@ -1,2 +1,24 @@
-export {};
+import { createClient } from '@supabase/supabase-js';
+let cachedClient = null;
+function getRequiredEnv(name) {
+    const value = process.env[name];
+    if (!value) {
+        throw new Error(`Missing required environment variable: ${name}`);
+    }
+    return value;
+}
+export function getSupabaseAdminClient() {
+    if (cachedClient) {
+        return cachedClient;
+    }
+    const url = getRequiredEnv('SUPABASE_URL');
+    const serviceRoleKey = getRequiredEnv('SUPABASE_SERVICE_ROLE_KEY');
+    cachedClient = createClient(url, serviceRoleKey, {
+        auth: {
+            autoRefreshToken: false,
+            persistSession: false,
+        },
+    });
+    return cachedClient;
+}
 //# sourceMappingURL=supabase.js.map

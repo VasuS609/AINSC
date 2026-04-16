@@ -16,25 +16,24 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
   const [answers, setAnswers] = useState<AnswerRecord[]>([]);
   const [pickedId, setPickedId] = useState<EntityId | null>(null);
   const [state, setState] = useState<AnswerState>('idle');
-  const [showNext, setShowNext] = useState(false);
 
   const question = questions[index];
   const total = questions.length;
-  const progress = ((index) / total) * 100;
+  const progress = total > 0 ? (index / total) * 100 : 0;
+  const hasAnswered = state !== 'idle';
+  const correctOption = question.options.find((o) => o.isCorrect);
 
-  // Reset per question
   useEffect(() => {
     setPickedId(null);
     setState('idle');
-    setShowNext(false);
   }, [index]);
 
   const handlePick = (optionId: EntityId) => {
-    if (state !== 'idle') return; // already answered
+    if (hasAnswered) return;
     setPickedId(optionId);
 
     const picked = question.options.find((o) => o.id === optionId)!;
-    const correct = question.options.find((o) => o.isCorrect)!;
+    const correct = correctOption!;
     const isCorrect = picked.isCorrect;
 
     setState(isCorrect ? 'correct' : 'wrong');
@@ -50,7 +49,6 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
     };
 
     setAnswers((prev) => [...prev, record]);
-    setShowNext(true);
   };
 
   const handleNext = () => {
@@ -66,7 +64,6 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
     if (optionId === pickedId) {
       return `${styles.option} ${state === 'correct' ? styles.correct : styles.wrong}`;
     }
-    // Show the correct answer in green when user got it wrong
     const opt = question.options.find((o) => o.id === optionId);
     if (state === 'wrong' && opt?.isCorrect) return `${styles.option} ${styles.correct}`;
     return `${styles.option} ${styles.dimmed}`;
@@ -114,14 +111,14 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
               key={opt.id}
               className={getOptionClass(opt.id)}
               onClick={() => handlePick(opt.id)}
-              disabled={state !== 'idle'}
+                disabled={hasAnswered}
               style={{ animationDelay: `${i * 0.07}s` }}
             >
               <span className={styles.optionLetter}>
                 {String.fromCharCode(65 + i)}
               </span>
               <span className={styles.optionText}>{opt.text}</span>
-              {state !== 'idle' && opt.id === pickedId && (
+              {hasAnswered && opt.id === pickedId && (
                 <span className={styles.optionIcon} aria-hidden>
                   {state === 'correct' ? (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -135,7 +132,7 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
                   )}
                 </span>
               )}
-              {state !== 'idle' && state === 'wrong' && opt.isCorrect && (
+              {hasAnswered && state === 'wrong' && opt.isCorrect && (
                 <span className={styles.optionIcon} aria-hidden>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12"/>
@@ -146,21 +143,19 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
           ))}
         </div>
 
-        {/* Feedback banner */}
-        {state !== 'idle' && (
+        {hasAnswered && (
           <div className={`${styles.feedback} ${state === 'correct' ? styles.feedbackCorrect : styles.feedbackWrong}`}>
             <span className={styles.feedbackIcon} aria-hidden>
               {state === 'correct' ? '✓' : '✗'}
             </span>
             <span className={styles.feedbackText}>
-              {state === 'correct' ? 'Correct!' : `Correct answer: ${question.options.find((o) => o.isCorrect)?.text}`}
+              {state === 'correct' ? 'Correct!' : `Correct answer: ${correctOption?.text}`}
             </span>
           </div>
         )}
       </main>
 
-      {/* Next / Finish button */}
-      {showNext && (
+      {hasAnswered && (
         <div className={styles.nextBar}>
           <button className={styles.nextBtn} onClick={handleNext}>
             {index + 1 >= total ? 'See Results' : 'Next Question'}

@@ -1,4 +1,4 @@
-import type { Question, Difficulty, ApiResponse } from '../types';
+import type { Question, Difficulty, QuestionCount, ApiResponse } from '../types';
 import { getQuestionsForSubject as getMockQuestions } from '../data';
 import { APP_CONFIG } from '../constants';
 import { logger } from '../utils/logger';
@@ -39,6 +39,46 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   }
 }
 
+type BackendOption = {
+  id: string;
+  text: string;
+  emoji?: string | null;
+  isCorrect: boolean;
+  order: number;
+};
+
+type BackendQuestion = {
+  id: string;
+  text: string;
+  category?: string | null;
+  difficulty?: 'EASY' | 'MEDIUM' | 'HARD' | null;
+  options: BackendOption[];
+};
+
+function normalizeDifficulty(value?: BackendQuestion['difficulty']): Question['difficulty'] {
+  if (value === 'EASY') return 'easy';
+  if (value === 'MEDIUM') return 'medium';
+  if (value === 'HARD') return 'hard';
+  return undefined;
+}
+
+function normalizeQuestions(questions: BackendQuestion[]): Question[] {
+  return questions.map((question, index) => ({
+    id: question.id,
+    text: question.text,
+    order: index + 1,
+    topic: question.category ?? undefined,
+    difficulty: normalizeDifficulty(question.difficulty),
+    options: question.options.map((option) => ({
+      id: option.id,
+      text: option.text,
+      emoji: option.emoji ?? '',
+      isCorrect: option.isCorrect,
+      order: option.order,
+    })),
+  }));
+}
+
 // ─── Questions API ─────────────────────────────────────────────────────────────
 /**
  * Fetch questions from backend or fall back to mock data
@@ -48,7 +88,7 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
  */
 export async function fetchQuestions(
   subjectId: string,
-  count: number,
+  count: QuestionCount,
   difficulty: Difficulty
 ): Promise<Question[]> {
   const params = new URLSearchParams({
@@ -58,9 +98,9 @@ export async function fetchQuestions(
   });
 
   try {
-    const questions = await apiFetch<Question[]>(`/questions?${params}`);
+    const questions = await apiFetch<BackendQuestion[]>(`/questions?${params}`);
     if (questions.length > 0) {
-      return questions;
+      return [...normalizeQuestions(questions)].sort(() => Math.random() - 0.5);
     }
   } catch (error) {
     logger.warn('Backend questions API failed, using mock data', error);
