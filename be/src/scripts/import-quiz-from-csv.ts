@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
 import { getSupabaseAdminClient } from '../config/supabase.js';
 import { prisma } from '../lib/prisma.js';
