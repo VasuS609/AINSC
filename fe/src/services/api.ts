@@ -7,7 +7,7 @@ const BASE_URL = APP_CONFIG.API_BASE_URL;
 
 // ─── Generic fetch wrapper ─────────────────────────────────────────────────────
 /**
- * Centralized API request handler with error handling
+ *  Generic API fetch function with error handling and logging
  */
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   logger.info('API Request', { path, method: options?.method ?? 'GET' });

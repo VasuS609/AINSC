@@ -1,9 +1,6 @@
-/**
- * Application-wide constants and configuration
- */
 
 export const APP_NAME = 'AINSC';
-export const APP_VERSION = '1.0.0'; 
+export const APP_VERSION = '2026'; 
 export const APP_TITLE = `${APP_NAME}-${APP_VERSION}`;
 
 export const APP_CONFIG = {

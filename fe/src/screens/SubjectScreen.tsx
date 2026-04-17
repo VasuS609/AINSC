@@ -3,7 +3,6 @@ import type { Difficulty, QuestionCount, Subject } from '../types';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { QUESTION_COUNT_OPTIONS } from '../constants/ui';
 import { SUBJECTS } from '../data';
-import styles from './SubjectScreen.module.css';
 
 interface Props {
   onBack: () => void;
@@ -28,27 +27,33 @@ export function SubjectScreen({ onBack, onStart }: Props) {
   };
 
   return (
-    <div className={styles.wrapper}>
-      {/* Header */}
-      <header className={styles.header}>
-        <button onClick={onBack} className={styles.back} aria-label="Go back">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-[var(--bg)]">
+      <header className="sticky top-0 z-10 flex items-center justify-between bg-[var(--bg)] px-6 pt-5 backdrop-blur-sm">
+        <button
+          onClick={onBack}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-muted)] text-[var(--text-secondary)] transition active:bg-[var(--border)]"
+          aria-label="Go back"
+        >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M12 5l-7 7 7 7"/>
           </svg>
         </button>
-        <h2 className={styles.title}>Practice</h2>
+        <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">Practice</h2>
         <ThemeToggle />
       </header>
 
-      <div className={styles.scroll}>
-        {/* Difficulty filter */}
-        <section className={styles.section}>
-          <p className={styles.label}>Difficulty</p>
-          <div className={styles.pills}>
+      <div className="flex-1 overflow-y-auto px-6 pb-0 pt-6 [-webkit-overflow-scrolling:touch]">
+        <section className="mb-7">
+          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">Difficulty</p>
+          <div className="flex flex-wrap gap-2">
             {DIFFICULTIES.map((d) => (
               <button
                 key={d.value}
-                className={`${styles.pill} ${difficulty === d.value ? styles.pillActive : ''}`}
+                className={`rounded-full border px-4 py-2 text-[13px] transition ${
+                  difficulty === d.value
+                    ? 'border-[var(--accent)] bg-[var(--accent)] font-medium text-[var(--accent-text)]'
+                    : 'border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
+                }`}
                 onClick={() => setDifficulty(d.value)}
               >
                 {d.label}
@@ -57,14 +62,17 @@ export function SubjectScreen({ onBack, onStart }: Props) {
           </div>
         </section>
 
-        {/* Question count */}
-        <section className={styles.section}>
-          <p className={styles.label}>Questions</p>
-          <div className={styles.countRow}>
+        <section className="mb-7">
+          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">Questions</p>
+          <div className="flex gap-2.5">
             {QUESTION_COUNT_OPTIONS.map((c) => (
               <button
                 key={c}
-                className={`${styles.countBtn} ${count === c ? styles.countActive : ''}`}
+                className={`flex-1 rounded-[10px] border-[1.5px] px-3 py-3 font-display text-xl font-medium transition ${
+                  count === c
+                    ? 'border-[var(--accent)] bg-[var(--accent-light)] text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
+                }`}
                 onClick={() => setCount(c)}
               >
                 {c}
@@ -73,24 +81,33 @@ export function SubjectScreen({ onBack, onStart }: Props) {
           </div>
         </section>
 
-        {/* Subjects */}
-        <section className={styles.section}>
-          <p className={styles.label}>Select Subject</p>
-          <div className={styles.subjectList}>
+        <section className="mb-7">
+          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">Select Subject</p>
+          <div className="flex flex-col gap-2.5">
             {SUBJECTS.map((s, i) => (
               <button
                 key={s.id}
-                className={`${styles.subjectCard} ${selected?.id === s.id ? styles.subjectActive : ''}`}
+                className={`fade-up flex items-center gap-3.5 rounded-[14px] border-[1.5px] p-4 text-left transition active:scale-[0.98] ${
+                  selected?.id === s.id
+                    ? 'border-[var(--accent)] bg-[var(--accent-light)]'
+                    : 'border-[var(--border)] bg-[var(--bg-card)] active:bg-[var(--bg-muted)]'
+                }`}
                 onClick={() => setSelected(s)}
                 style={{ animationDelay: `${i * 0.05}s` }}
               >
-                <span className={styles.subjectIcon}>{s.icon}</span>
-                <div className={styles.subjectInfo}>
-                  <span className={styles.subjectLabel}>{s.label}</span>
-                  <span className={styles.subjectDesc}>{s.description}</span>
+                <span
+                  className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[10px] text-[26px] ${
+                    selected?.id === s.id ? 'bg-[var(--accent-light)]' : 'bg-[var(--bg-muted)]'
+                  }`}
+                >
+                  {s.icon}
+                </span>
+                <div className="flex flex-1 flex-col gap-0.5">
+                  <span className="text-[15px] font-medium text-[var(--text-primary)]">{s.label}</span>
+                  <span className="text-xs text-[var(--text-muted)]">{s.description}</span>
                 </div>
                 {selected?.id === s.id && (
-                  <span className={styles.check} aria-hidden>
+                  <span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white" aria-hidden>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12"/>
                     </svg>
@@ -102,10 +119,9 @@ export function SubjectScreen({ onBack, onStart }: Props) {
         </section>
       </div>
 
-      {/* Start button */}
-      <div className={styles.startBar}>
+      <div className="sticky bottom-0 border-t border-[var(--border)] bg-[var(--bg)] px-6 pb-9 pt-4">
         <button
-          className={styles.startBtn}
+          className="inline-flex w-full items-center justify-center gap-2.5 rounded-[14px] bg-[var(--accent)] px-6 py-[18px] text-base font-medium text-[var(--accent-text)] shadow-[var(--shadow-md)] transition active:scale-[0.98] active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none"
           onClick={handleStart}
           disabled={!selected}
         >
