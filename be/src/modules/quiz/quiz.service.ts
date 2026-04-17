@@ -2,6 +2,18 @@ import { quizRepo } from "./quiz.repo.js";
 import type { SubmitQuizInput } from "./quiz.schema.js";
 
 export const quizService = {
+  async getCatalog() {
+    const quizzes = await quizRepo.findPublishedCatalog();
+
+    return quizzes.map((quiz) => ({
+      id: quiz.slug,
+      title: quiz.title,
+      slug: quiz.slug,
+      description: quiz.description,
+      questionCount: quiz._count.questions,
+    }));
+  },
+
   async submit(input: SubmitQuizInput, userId?: string) {
     const optionIds = input.answers.map((a) => a.optionId);
 

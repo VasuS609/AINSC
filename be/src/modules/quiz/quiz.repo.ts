@@ -1,6 +1,27 @@
 import { prisma } from "../../lib/prisma.js";
 
 export const quizRepo = {
+  async findPublishedCatalog() {
+    return prisma.quiz.findMany({
+      where: {
+        isPublished: true,
+        isArchived: false,
+      },
+      orderBy: { title: "asc" },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        description: true,
+        _count: {
+          select: {
+            questions: true,
+          },
+        },
+      },
+    });
+  },
+
   // Fetch options for all submitted questionIds so we can score
   async getOptionsByIds(optionIds: string[]) {
     return prisma.option.findMany({

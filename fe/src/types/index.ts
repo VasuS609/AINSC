@@ -26,6 +26,7 @@ export interface Subject {
   label: string;
   icon: string;          // emoji icon
   description: string;
+  questionCount?: number;
 }
 
 // ─── Quiz session ─────────────────────────────────────────────────────────────

@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Difficulty, QuestionCount, Subject } from '../types';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { QUESTION_COUNT_OPTIONS } from '../constants/ui';
-import { SUBJECTS } from '../data';
+import { fetchSubjects } from '../services/api';
+
+const LOADING_SUBJECTS = 'Loading subjects...';
 
 interface Props {
   onBack: () => void;
@@ -20,6 +22,40 @@ export function SubjectScreen({ onBack, onStart }: Props) {
   const [difficulty, setDifficulty] = useState<Difficulty>('all');
   const [count, setCount] = useState<QuestionCount>(QUESTION_COUNT_OPTIONS[0]);
   const [selected, setSelected] = useState<Subject | null>(null);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadSubjects = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const items = await fetchSubjects();
+        if (!active) return;
+
+        setSubjects(items);
+      } catch (err) {
+        if (!active) return;
+
+        setError(err instanceof Error ? err.message : 'Unable to load subjects');
+        setSubjects([]);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadSubjects();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleStart = () => {
     if (!selected) return;
@@ -83,39 +119,58 @@ export function SubjectScreen({ onBack, onStart }: Props) {
 
         <section className="mb-7">
           <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">Select Subject</p>
-          <div className="flex flex-col gap-2.5">
-            {SUBJECTS.map((s, i) => (
-              <button
-                key={s.id}
-                className={`fade-up flex items-center gap-3.5 rounded-[14px] border-[1.5px] p-4 text-left transition active:scale-[0.98] ${
-                  selected?.id === s.id
-                    ? 'border-[var(--accent)] bg-[var(--accent-light)]'
-                    : 'border-[var(--border)] bg-[var(--bg-card)] active:bg-[var(--bg-muted)]'
-                }`}
-                onClick={() => setSelected(s)}
-                style={{ animationDelay: `${i * 0.05}s` }}
-              >
-                <span
-                  className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[10px] text-[26px] ${
-                    selected?.id === s.id ? 'bg-[var(--accent-light)]' : 'bg-[var(--bg-muted)]'
+          {loading && <p className="rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] px-4 py-5 text-sm text-[var(--text-muted)]">{LOADING_SUBJECTS}</p>}
+
+          {!loading && error && (
+            <div className="rounded-[14px] border border-[var(--danger-border)] bg-[var(--danger-bg)] px-4 py-4 text-sm text-[var(--text-primary)]">
+              {error}
+            </div>
+          )}
+
+          {!loading && !error && subjects.length === 0 && (
+            <div className="rounded-[14px] border border-[var(--border)] bg-[var(--bg-card)] px-4 py-4 text-sm text-[var(--text-muted)]">
+              No subjects are available yet.
+            </div>
+          )}
+
+          {!loading && !error && subjects.length > 0 && (
+            <div className="flex flex-col gap-2.5">
+              {subjects.map((s, i) => (
+                <button
+                  key={s.id}
+                  className={`fade-up flex items-center gap-3.5 rounded-[14px] border-[1.5px] p-4 text-left transition active:scale-[0.98] ${
+                    selected?.id === s.id
+                      ? 'border-[var(--accent)] bg-[var(--accent-light)]'
+                      : 'border-[var(--border)] bg-[var(--bg-card)] active:bg-[var(--bg-muted)]'
                   }`}
+                  onClick={() => setSelected(s)}
+                  style={{ animationDelay: `${i * 0.05}s` }}
                 >
-                  {s.icon}
-                </span>
-                <div className="flex flex-1 flex-col gap-0.5">
-                  <span className="text-[15px] font-medium text-[var(--text-primary)]">{s.label}</span>
-                  <span className="text-xs text-[var(--text-muted)]">{s.description}</span>
-                </div>
-                {selected?.id === s.id && (
-                  <span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white" aria-hidden>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
+                  <span
+                    className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[10px] text-[26px] ${
+                      selected?.id === s.id ? 'bg-[var(--accent-light)]' : 'bg-[var(--bg-muted)]'
+                    }`}
+                  >
+                    {s.icon}
                   </span>
-                )}
-              </button>
-            ))}
-          </div>
+                  <div className="flex flex-1 flex-col gap-0.5">
+                    <span className="text-[15px] font-medium text-[var(--text-primary)]">{s.label}</span>
+                    <span className="text-xs text-[var(--text-muted)]">{s.description}</span>
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      {typeof s.questionCount === 'number' ? `${s.questionCount} questions` : 'Question count unavailable'}
+                    </span>
+                  </div>
+                  {selected?.id === s.id && (
+                    <span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white" aria-hidden>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                      </svg>
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       </div>
 

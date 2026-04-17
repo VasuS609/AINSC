@@ -12,9 +12,6 @@ export const APP_CONFIG = {
 
   /** Network retry attempts */
   RETRY_ATTEMPTS: 3,
-
-  /** Mock data fallback delay (ms) to simulate network */
-  MOCK_DATA_DELAY: 400,
 } as const;
 
 export const SCREEN_NAMES = {

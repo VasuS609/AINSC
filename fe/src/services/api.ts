@@ -1,9 +1,15 @@
-import type { Question, Difficulty, QuestionCount, ApiResponse } from '../types';
-import { getQuestionsForSubject as getMockQuestions } from '../data';
+import type { Subject, Question, Difficulty, QuestionCount, ApiResponse } from '../types';
 import { APP_CONFIG } from '../constants';
 import { logger } from '../utils/logger';
 
 const BASE_URL = APP_CONFIG.API_BASE_URL;
+
+const SUBJECT_ICONS: Record<string, string> = {
+  'naval-orientation': '⚓',
+  communication: '📡',
+  seamanship: '🧭',
+  swimming: '🏊',
+};
 
 // ─── Generic fetch wrapper ─────────────────────────────────────────────────────
 /**
@@ -55,6 +61,14 @@ type BackendQuestion = {
   options: BackendOption[];
 };
 
+type BackendQuiz = {
+  id: string;
+  title: string;
+  slug: string;
+  description?: string | null;
+  questionCount: number;
+};
+
 function normalizeDifficulty(value?: BackendQuestion['difficulty']): Question['difficulty'] {
   if (value === 'EASY') return 'easy';
   if (value === 'MEDIUM') return 'medium';
@@ -76,6 +90,18 @@ function normalizeQuestions(questions: BackendQuestion[]): Question[] {
       isCorrect: option.isCorrect,
       order: option.order,
     })),
+  }));
+}
+
+export async function fetchSubjects(): Promise<Subject[]> {
+  const quizzes = await apiFetch<BackendQuiz[]>('/quiz/subjects');
+
+  return quizzes.map((quiz) => ({
+    id: quiz.slug,
+    label: quiz.title,
+    icon: SUBJECT_ICONS[quiz.slug] ?? '📘',
+    description: quiz.description ?? '',
+    questionCount: quiz.questionCount,
   }));
 }
 
@@ -103,12 +129,10 @@ export async function fetchQuestions(
       return [...normalizeQuestions(questions)].sort(() => Math.random() - 0.5);
     }
   } catch (error) {
-    logger.warn('Backend questions API failed, using mock data', error);
+    logger.warn('Backend questions API failed', error);
   }
 
-  // Fallback to mock data when backend/database is unavailable
-  await new Promise((r) => setTimeout(r, APP_CONFIG.MOCK_DATA_DELAY));
-  return getMockQuestions(subjectId, count, difficulty);
+  return [];
 }
 
 // ─── Submit quiz result ────────────────────────────────────────────────────────

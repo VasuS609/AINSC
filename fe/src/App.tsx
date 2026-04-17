@@ -43,6 +43,13 @@ export default function App() {
 
     try {
       const questions = await fetchQuestions(subject.id, count, difficulty);
+      if (questions.length === 0) {
+        logger.warn('No questions found for subject', { subject: subject.id });
+        setScreen(SCREEN_NAMES.SUBJECT);
+        alert(`No questions are available yet for ${subject.label}.`);
+        return;
+      }
+
       setQuizState((prev) => ({ ...prev, questions }));
       setScreen(SCREEN_NAMES.QUIZ);
       logger.info('Questions loaded successfully', { count: questions.length });
