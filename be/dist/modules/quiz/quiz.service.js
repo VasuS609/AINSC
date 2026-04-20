@@ -1,4 +1,14 @@
 import { quizRepo } from "./quiz.repo.js";
+function shuffleArray(items) {
+    const shuffled = [...items];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        const current = shuffled[index];
+        shuffled[index] = shuffled[swapIndex];
+        shuffled[swapIndex] = current;
+    }
+    return shuffled;
+}
 export const quizService = {
     async getCatalog() {
         const quizzes = await quizRepo.findPublishedCatalog();
@@ -36,14 +46,25 @@ export const quizService = {
             total: input.answers.length,
         };
     },
+    async getQuiz(slug) {
+        const quiz = await quizRepo.findQuizBySlug(slug);
+        if (!quiz)
+            throw new Error("Quiz not found");
+        const shuffledQuestions = shuffleArray(quiz.questions).map((quizQuestion, questionIndex) => {
+            const shuffledOptions = shuffleArray(quizQuestion.question.options).map((option, optionIndex) => ({
+                ...option,
+                order: optionIndex + 1,
+            }));
+            return {
+                ...quizQuestion,
+                order: questionIndex + 1,
+                question: {
+                    ...quizQuestion.question,
+                    options: shuffledOptions,
+                },
+            };
+        });
+        return { ...quiz, questions: shuffledQuestions };
+    },
 };
-function getMostFrequent(arr) {
-    if (!arr.length)
-        return undefined;
-    const freq = new Map();
-    for (const item of arr)
-        freq.set(item, (freq.get(item) ?? 0) + 1);
-    const sorted = [...freq.entries()].sort((a, b) => b[1] - a[1]);
-    return sorted[0]?.[0];
-}
 //# sourceMappingURL=quiz.service.js.map

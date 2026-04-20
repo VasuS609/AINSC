@@ -11,6 +11,17 @@ const SUBJECT_ICONS: Record<string, string> = {
   swimming: '🏊',
 };
 
+function shuffleArray<T>(items: readonly T[]): T[] {
+  const shuffled = [...items];
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+
+  return shuffled;
+}
+
 // ─── Generic fetch wrapper ─────────────────────────────────────────────────────
 /**
  *  Generic API fetch function with error handling and logging
@@ -77,18 +88,18 @@ function normalizeDifficulty(value?: BackendQuestion['difficulty']): Question['d
 }
 
 function normalizeQuestions(questions: BackendQuestion[]): Question[] {
-  return questions.map((question, index) => ({
+  return shuffleArray(questions).map((question, index) => ({
     id: question.id,
     text: question.text,
     order: index + 1,
     topic: question.category ?? undefined,
     difficulty: normalizeDifficulty(question.difficulty),
-    options: question.options.map((option) => ({
+    options: shuffleArray(question.options).map((option, optionIndex) => ({
       id: option.id,
       text: option.text,
       emoji: option.emoji ?? '',
       isCorrect: option.isCorrect,
-      order: option.order,
+      order: optionIndex + 1,
     })),
   }));
 }
@@ -126,7 +137,7 @@ export async function fetchQuestions(
   try {
     const questions = await apiFetch<BackendQuestion[]>(`/questions?${params}`);
     if (questions.length > 0) {
-      return [...normalizeQuestions(questions)].sort(() => Math.random() - 0.5);
+      return normalizeQuestions(questions);
     }
   } catch (error) {
     logger.warn('Backend questions API failed', error);

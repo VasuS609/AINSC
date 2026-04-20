@@ -1,6 +1,19 @@
 import { quizRepo } from "./quiz.repo.js";
 import type { SubmitQuizInput } from "./quiz.schema.js";
 
+function shuffleArray<T>(items: readonly T[]): T[] {
+  const shuffled = [...items];
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    const current = shuffled[index];
+    shuffled[index] = shuffled[swapIndex]!;
+    shuffled[swapIndex] = current!;
+  }
+
+  return shuffled;
+}
+
 export const quizService = {
   async getCatalog() {
     const quizzes = await quizRepo.findPublishedCatalog();
@@ -47,22 +60,26 @@ export const quizService = {
     };
   },
 
+  async getQuiz(slug: string) {
+    const quiz = await quizRepo.findQuizBySlug(slug);
+    if (!quiz) throw new Error("Quiz not found");
 
-async getQuiz(slug: string) {
-  const quiz = await quizRepo.findQuizBySlug(slug);
-  if (!quiz) throw new Error("Quiz not found");
+    const shuffledQuestions = shuffleArray(quiz.questions).map((quizQuestion, questionIndex) => {
+      const shuffledOptions = shuffleArray(quizQuestion.question.options).map((option, optionIndex) => ({
+        ...option,
+        order: optionIndex + 1,
+      }));
 
-  const shuffledQuestions = quiz.questions
-    .sort(() => Math.random() - 0.5)
-    .map((qq) => ({
-      ...qq,
-      question: {
-        ...qq.question,
-        options: qq.question.options.sort(() => Math.random() - 0.5),
-      },
-    }));
+      return {
+        ...quizQuestion,
+        order: questionIndex + 1,
+        question: {
+          ...quizQuestion.question,
+          options: shuffledOptions,
+        },
+      };
+    });
 
-  return { ...quiz, questions: shuffledQuestions };
-}
-
+    return { ...quiz, questions: shuffledQuestions };
+  },
 };

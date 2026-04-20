@@ -21,8 +21,3 @@ export const SCREEN_NAMES = {
   QUIZ: 'quiz',
   RESULT: 'result',
 } as const;
-
-export const ANIMATION_TIMING = {
-  FADE_UP_DURATION: 0.5,
-  FADE_UP_DELAY_STEP: 0.1,
-} as const;

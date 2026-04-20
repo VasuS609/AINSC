@@ -20,6 +20,23 @@ export const quizRepo = {
             },
         });
     },
+    async findQuizBySlug(slug) {
+        return prisma.quiz.findUnique({
+            where: { slug },
+            include: {
+                questions: {
+                    include: {
+                        question: {
+                            include: {
+                                options: true,
+                                explanation: true,
+                            },
+                        },
+                    },
+                },
+            },
+        });
+    },
     // Fetch options for all submitted questionIds so we can score
     async getOptionsByIds(optionIds) {
         return prisma.option.findMany({
