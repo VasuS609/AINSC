@@ -7,5 +7,6 @@ const router = Router();
 
 router.get("/subjects", quizController.getCatalog);
 router.post("/submit", validate(submitQuizSchema), quizController.submit);
+router.get("/:slug", quizController.getQuiz);
 
 export default router;

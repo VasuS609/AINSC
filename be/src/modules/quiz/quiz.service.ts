@@ -46,12 +46,23 @@ export const quizService = {
       total: input.answers.length,
     };
   },
-};
 
-function getMostFrequent(arr: string[]): string | undefined {
-  if (!arr.length) return undefined;
-  const freq = new Map();
-  for (const item of arr) freq.set(item, (freq.get(item) ?? 0) + 1);
-  const sorted = [...freq.entries()].sort((a, b) => b[1] - a[1]);
-  return sorted[0]?.[0];
+
+async getQuiz(slug: string) {
+  const quiz = await quizRepo.findQuizBySlug(slug);
+  if (!quiz) throw new Error("Quiz not found");
+
+  const shuffledQuestions = quiz.questions
+    .sort(() => Math.random() - 0.5)
+    .map((qq) => ({
+      ...qq,
+      question: {
+        ...qq.question,
+        options: qq.question.options.sort(() => Math.random() - 0.5),
+      },
+    }));
+
+  return { ...quiz, questions: shuffledQuestions };
 }
+
+};
