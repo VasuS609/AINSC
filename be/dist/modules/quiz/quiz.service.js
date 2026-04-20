@@ -1,5 +1,15 @@
 import { quizRepo } from "./quiz.repo.js";
 export const quizService = {
+    async getCatalog() {
+        const quizzes = await quizRepo.findPublishedCatalog();
+        return quizzes.map((quiz) => ({
+            id: quiz.slug,
+            title: quiz.title,
+            slug: quiz.slug,
+            description: quiz.description,
+            questionCount: quiz._count.questions,
+        }));
+    },
     async submit(input, userId) {
         const optionIds = input.answers.map((a) => a.optionId);
         // Fetch what options actually are (correct/incorrect + tags)

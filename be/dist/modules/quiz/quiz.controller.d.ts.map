@@ -1,1 +1,1 @@
-{"version":3,"file":"quiz.controller.d.ts","sourceRoot":"","sources":["../../../src/modules/quiz/quiz.controller.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,OAAO,EAAE,QAAQ,EAAE,YAAY,EAAE,MAAM,SAAS,CAAC;AAI/D,eAAO,MAAM,cAAc;gBACP,OAAO,OAAO,QAAQ,QAAQ,YAAY;CAQ7D,CAAC"}
+{"version":3,"file":"quiz.controller.d.ts","sourceRoot":"","sources":["../../../src/modules/quiz/quiz.controller.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,OAAO,EAAE,QAAQ,EAAE,YAAY,EAAE,MAAM,SAAS,CAAC;AAI/D,eAAO,MAAM,cAAc;qBACF,OAAO,OAAO,QAAQ,QAAQ,YAAY;gBAS/C,OAAO,OAAO,QAAQ,QAAQ,YAAY;CAQ7D,CAAC"}

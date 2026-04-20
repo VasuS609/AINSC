@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { getSupabaseAdminClient } from '../config/supabase.js';
 import { prisma } from '../lib/prisma.js';
@@ -23,6 +24,14 @@ interface QuizMeta {
 }
 
 const DEFAULT_QUIZ_DESCRIPTION = 'Imported from CSV';
+
+function createId(): string {
+  return randomUUID();
+}
+
+function createTimestamp(): string {
+  return new Date().toISOString();
+}
 
 function parseCsv(content: string): CsvRecord[] {
   const normalized = content.replace(/^\uFEFF/, '');
@@ -242,60 +251,80 @@ async function importWithSupabase(records: ImportRow[], quiz: QuizMeta): Promise
   const removedQuestions = await supabase.from('Question').delete().eq('category', quiz.slug);
   assertNoError('Unable to remove old questions', removedQuestions.error);
 
+  const quizId = createId();
+  const quizTimestamp = createTimestamp();
+
   const createdQuiz = await supabase
     .from('Quiz')
     .insert({
+      id: quizId,
       title: quiz.title,
       description: quiz.description,
       slug: quiz.slug,
+      isArchived: false,
       isPublished: true,
+      createdAt: quizTimestamp,
+      updatedAt: quizTimestamp,
       passingScore: 60,
     })
     .select('id, title, slug')
     .single();
   assertNoError('Unable to create quiz in Supabase', createdQuiz.error);
   const quizData = assertHasData('Unable to read created quiz', createdQuiz.data);
-
-  const quizId = quizData.id;
+  const importedQuizId = quizData.id ?? quizId;
 
   for (const [index, row] of records.entries()) {
     const correctIndex = row.correctOption.charCodeAt(0) - 65;
+    const questionId = createId();
+    const questionTimestamp = createTimestamp();
 
     const createdQuestion = await supabase
       .from('Question')
       .insert({
+        id: questionId,
         text: row.question,
         category: row.categoryId,
+        type: 'MULTIPLE_CHOICE',
         difficulty: row.difficulty,
+        points: 1,
+        createdAt: questionTimestamp,
+        updatedAt: questionTimestamp,
       })
       .select('id')
       .single();
     assertNoError('Unable to create question in Supabase', createdQuestion.error);
     const questionData = assertHasData('Unable to read created question', createdQuestion.data);
 
-    const questionId = questionData.id;
+    const importedQuestionId = questionData.id ?? questionId;
 
     const createdOptions = await supabase.from('Option').insert(
       row.options.map((optionText, optionIndex) => ({
-        questionId,
+        id: createId(),
+        questionId: importedQuestionId,
         text: optionText,
         order: optionIndex + 1,
         isCorrect: optionIndex === correctIndex,
+        createdAt: questionTimestamp,
+        updatedAt: questionTimestamp,
       })),
     );
     assertNoError('Unable to create options in Supabase', createdOptions.error);
 
     if (row.explanation) {
       const createdExplanation = await supabase.from('Explanation').insert({
-        questionId,
+        id: createId(),
+        questionId: importedQuestionId,
         text: row.explanation,
+        createdAt: questionTimestamp,
+        updatedAt: questionTimestamp,
       });
       assertNoError('Unable to create explanation in Supabase', createdExplanation.error);
     }
 
     const createdQuizQuestion = await supabase.from('QuizQuestion').insert({
-      quizId,
-      questionId,
+      id: createId(),
+      quizId: importedQuizId,
+      questionId: importedQuestionId,
       order: index + 1,
     });
     assertNoError('Unable to create quiz-question relation in Supabase', createdQuizQuestion.error);

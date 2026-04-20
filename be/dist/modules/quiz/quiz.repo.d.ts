@@ -1,4 +1,13 @@
 export declare const quizRepo: {
+    findPublishedCatalog(): Promise<{
+        id: string;
+        _count: {
+            questions: number;
+        };
+        title: string;
+        description: string | null;
+        slug: string;
+    }[]>;
     getOptionsByIds(optionIds: string[]): Promise<{
         isCorrect: boolean;
         id: string;
