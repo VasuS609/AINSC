@@ -1,15 +1,8 @@
-import type { Subject, Question, Difficulty, QuestionCount, ApiResponse } from '../types';
+import type { Question, Difficulty, QuestionCount, ApiResponse, Subjects } from '../types';
 import { APP_CONFIG } from '../constants';
 import { logger } from '../utils/logger';
 
 const BASE_URL = APP_CONFIG.API_BASE_URL;
-
-const SUBJECT_ICONS: Record<string, string> = {
-  'naval-orientation': '⚓',
-  communication: '📡',
-  seamanship: '🧭',
-  swimming: '🏊',
-};
 
 function shuffleArray<T>(items: readonly T[]): T[] {
   const shuffled = [...items];
@@ -103,13 +96,13 @@ function normalizeQuestions(questions: BackendQuestion[]): Question[] {
   }));
 }
 
-export async function fetchSubjects(): Promise<Subject[]> {
+export async function fetchSubjects(): Promise<Subjects[]> {
   const quizzes = await apiFetch<BackendQuiz[]>('/quiz/subjects');
 
   return quizzes.map((quiz) => ({
     id: quiz.slug,
     label: quiz.title,
-    icon: SUBJECT_ICONS[quiz.slug] ?? '📘',
+    icon: quiz.slug ?? '📘',
     description: quiz.description ?? '',
   }));
 }

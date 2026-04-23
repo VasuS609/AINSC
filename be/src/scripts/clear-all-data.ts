@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { prisma } from '../lib/prisma.js';
 
 async function main() {
-  console.log('⚠️  Clearing all data from Supabase...');
+  console.log('Clearing all data from Supabase...');
 
   try {
     // Delete in cascade order to respect foreign keys

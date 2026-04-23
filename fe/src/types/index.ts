@@ -4,6 +4,13 @@ export type Difficulty = 'easy' | 'medium' | 'hard' | 'all';
 export type QuestionCount = 10 | 20 | 50;
 export type EntityId = string | number;
 
+export interface Subjects {
+  id: string;
+  label: string;
+  icon: string;          // emoji icon
+  description: string;
+}
+
 export interface Option {
   id: EntityId;
   text: string;
@@ -21,14 +28,8 @@ export interface Question {
   topic?: string;
 }
 
-export interface Subject {
-  id: string;
-  label: string;
-  icon: string;          // emoji icon
-  description: string;
-}
 
-// ─── Quiz session ─────────────────────────────────────────────────────────────
+// ─── Quiz session ────────────────────────────────────────────────────────────
 
 export interface AnswerRecord {
   questionId: EntityId;
