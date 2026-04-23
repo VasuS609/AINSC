@@ -4,12 +4,14 @@ export type Difficulty = 'easy' | 'medium' | 'hard' | 'all';
 export type QuestionCount = 10 | 20 | 50;
 export type EntityId = string | number;
 
-export interface Subjects {
+export interface Subject {
   id: string;
   label: string;
-  icon: string;          // emoji icon
+  icon: string;
   description: string;
 }
+
+export type Subjects = Subject;
 
 export interface Option {
   id: EntityId;
@@ -57,7 +59,7 @@ export interface QuizResult {
   totalAttempted: number;
   correct: number;
   incorrect: number;
-  score: number;           // percentage 0-100
+  score: number;
   weakArea?: string;
   answers: AnswerRecord[];
   subjectLabel: string;

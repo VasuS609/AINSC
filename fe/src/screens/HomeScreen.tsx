@@ -20,7 +20,7 @@ export function HomeScreen({ onStart }: HomeScreenProps) {
 
       <main className="flex flex-1 flex-col items-center justify-center px-1 pb-6 pt-10 text-center">
         <div aria-hidden className="fade-up mb-6 w-28 sm:w-32" style={{ animationDelay: '0.1s' }}>
-          <img src={img} alt="Navy Emblem" className="h-auto w-full drop-shadow-[0_8px_20px_rgba(0,0,0,0.12)]" />
+          <img src={img} alt="Navy Emblem" className="h-auto w-full" />
         </div>
 
         <h1

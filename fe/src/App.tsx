@@ -10,7 +10,6 @@ import { SCREEN_NAMES } from './constants/app';
 import { logger } from './utils/logger';
 import type { Subject, Difficulty, QuestionCount, Question, AnswerRecord } from './types';
 
-// ─── Type definitions ─────────────────────────────────────────────────────────
 type Screen = (typeof SCREEN_NAMES)[keyof typeof SCREEN_NAMES];
 
 interface QuizState {
@@ -21,9 +20,6 @@ interface QuizState {
   answers: AnswerRecord[];
 }
 
-/**
- * Main application component managing navigation and quiz state
- */
 export default function App() {
   const [screen, setScreen] = useState<Screen>(SCREEN_NAMES.HOME);
   const [quizState, setQuizState] = useState<Partial<QuizState>>({});
@@ -33,9 +29,6 @@ export default function App() {
     setScreen(SCREEN_NAMES.SUBJECT);
   };
 
-  /**
-   * Initiate quiz: fetch questions and transition to quiz screen
-   */
   const startQuiz = async (subject: Subject, difficulty: Difficulty, count: QuestionCount) => {
     logger.info('Starting quiz', { subject: subject.id, difficulty, count });
     setQuizState({ subject, difficulty, count });
@@ -60,18 +53,12 @@ export default function App() {
     }
   };
 
-  /**
-   * Handle quiz completion and show results
-   */
   const onQuizComplete = (answers: AnswerRecord[]) => {
     logger.info('Quiz completed', { correct: answers.filter((a) => a.isCorrect).length, total: answers.length });
     setQuizState((prev) => ({ ...prev, answers }));
     setScreen(SCREEN_NAMES.RESULT);
   };
 
-  /**
-   * Retry the current quiz
-   */
   const onRetry = () => {
     const { subject, difficulty, count } = quizState;
     if (subject && difficulty && count) {
@@ -81,9 +68,6 @@ export default function App() {
   };
 
   const goHome = () => setScreen(SCREEN_NAMES.HOME);
-
-
-  // ─── Render ───────────────────────────────────────────────────────────────
   return (
     <ThemeProvider>
       {screen === SCREEN_NAMES.HOME && <HomeScreen onStart={goToSubjects} />}

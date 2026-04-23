@@ -1,4 +1,4 @@
-import type { Question, Difficulty, QuestionCount, ApiResponse, Subjects } from '../types';
+import type { ApiResponse, Difficulty, Question, QuestionCount, Subject } from '../types';
 import { APP_CONFIG } from '../constants';
 import { logger } from '../utils/logger';
 
@@ -15,10 +15,6 @@ function shuffleArray<T>(items: readonly T[]): T[] {
   return shuffled;
 }
 
-// ─── Generic fetch wrapper ─────────────────────────────────────────────────────
-/**
- *  Generic API fetch function with error handling and logging
- */
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   logger.info('API Request', { path, method: options?.method ?? 'GET' });
 
@@ -96,7 +92,7 @@ function normalizeQuestions(questions: BackendQuestion[]): Question[] {
   }));
 }
 
-export async function fetchSubjects(): Promise<Subjects[]> {
+export async function fetchSubjects(): Promise<Subject[]> {
   const quizzes = await apiFetch<BackendQuiz[]>('/quiz/subjects');
 
   return quizzes.map((quiz) => ({
@@ -107,13 +103,6 @@ export async function fetchSubjects(): Promise<Subjects[]> {
   }));
 }
 
-// ─── Questions API ─────────────────────────────────────────────────────────────
-/**
- * Fetch questions from backend or fall back to mock data
- * @param subjectId - Subject/topic ID
- * @param count - Number of questions to fetch
- * @param difficulty - Difficulty level filter
- */
 export async function fetchQuestions(
   subjectId: string,
   count: QuestionCount,
@@ -134,10 +123,6 @@ export async function fetchQuestions(
   return [];
 }
 
-// ─── Submit quiz result ────────────────────────────────────────────────────────
-/**
- * Submit quiz answers for scoring
- */
 export async function submitQuizResult(payload: {
   answers: { questionId: string | number; optionId: string | number }[];
 }): Promise<{ attemptId: string; score: number; weakArea?: string }> {

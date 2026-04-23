@@ -156,7 +156,7 @@ async function main() {
             console.log(`  ✓ Q${i + 1}: ${row.text.slice(0, 50)}...`);
         }
     }
-    console.log('\n✅ Seeding complete!');
+    console.log('\nSeeding complete!');
 }
 main()
     .catch((e) => {
