@@ -243,8 +243,9 @@ async function importWithSupabase(records: ImportRow[], quiz: QuizMeta): Promise
   const existingQuiz = await supabase.from('Quiz').select('id').eq('slug', quiz.slug).maybeSingle();
   assertNoError('Unable to check existing quiz', existingQuiz.error);
 
-  if (existingQuiz.data?.id) {
-    const deletedQuiz = await supabase.from('Quiz').delete().eq('id', existingQuiz.data.id);
+  const existingQuizId = existingQuiz.data?.id;
+  if (existingQuizId) {
+    const deletedQuiz = await supabase.from('Quiz').delete().eq('id', existingQuizId);
     assertNoError('Unable to delete existing quiz', deletedQuiz.error);
   }
 
@@ -270,7 +271,11 @@ async function importWithSupabase(records: ImportRow[], quiz: QuizMeta): Promise
     .select('id, title, slug')
     .single();
   assertNoError('Unable to create quiz in Supabase', createdQuiz.error);
-  const quizData = assertHasData('Unable to read created quiz', createdQuiz.data);
+  const quizData = createdQuiz.data;
+  if (!quizData) {
+    throw new Error('Unable to read created quiz: operation completed without data');
+  }
+
   const importedQuizId = quizData.id ?? quizId;
 
   for (const [index, row] of records.entries()) {
@@ -293,7 +298,10 @@ async function importWithSupabase(records: ImportRow[], quiz: QuizMeta): Promise
       .select('id')
       .single();
     assertNoError('Unable to create question in Supabase', createdQuestion.error);
-    const questionData = assertHasData('Unable to read created question', createdQuestion.data);
+    const questionData = createdQuestion.data;
+    if (!questionData) {
+      throw new Error('Unable to read created question: operation completed without data');
+    }
 
     const importedQuestionId = questionData.id ?? questionId;
 

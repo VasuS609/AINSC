@@ -23,7 +23,6 @@ export const quizService = {
       title: quiz.title,
       slug: quiz.slug,
       description: quiz.description,
-      questionCount: quiz._count.questions,
     }));
   },
 

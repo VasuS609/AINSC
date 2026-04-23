@@ -5,7 +5,6 @@ export declare const quizService: {
         title: string;
         slug: string;
         description: string | null;
-        questionCount: number;
     }[]>;
     submit(input: SubmitQuizInput, userId?: string): Promise<{
         attemptId: string;

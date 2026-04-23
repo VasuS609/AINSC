@@ -77,7 +77,6 @@ type BackendQuiz = {
   title: string;
   slug: string;
   description?: string | null;
-  questionCount: number;
 };
 
 function normalizeDifficulty(value?: BackendQuestion['difficulty']): Question['difficulty'] {
@@ -112,7 +111,6 @@ export async function fetchSubjects(): Promise<Subject[]> {
     label: quiz.title,
     icon: SUBJECT_ICONS[quiz.slug] ?? '📘',
     description: quiz.description ?? '',
-    questionCount: quiz.questionCount,
   }));
 }
 
@@ -134,13 +132,10 @@ export async function fetchQuestions(
     ...(difficulty !== 'all' && { difficulty }),
   });
 
-  try {
-    const questions = await apiFetch<BackendQuestion[]>(`/questions?${params}`);
-    if (questions.length > 0) {
-      return normalizeQuestions(questions);
-    }
-  } catch (error) {
-    logger.warn('Backend questions API failed', error);
+  const questions = await apiFetch<BackendQuestion[]>(`/questions?${params}`);
+
+  if (questions.length > 0) {
+    return normalizeQuestions(questions);
   }
 
   return [];

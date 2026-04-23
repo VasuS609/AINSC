@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import type { AnswerRecord } from '../types';
-import { getRandomQuote } from '../data';
 
 interface Props {
   answers: AnswerRecord[];
@@ -38,8 +37,6 @@ function getWeakArea(answers: AnswerRecord[]) {
 }
 
 export function ResultScreen({ answers, subjectLabel, onRetry, onHome }: Props) {
-  const quote = useMemo(getRandomQuote, []);
-
   const total = answers.length;
   const correct = answers.filter((a) => a.isCorrect).length;
   const incorrect = total - correct;
@@ -148,14 +145,7 @@ export function ResultScreen({ answers, subjectLabel, onRetry, onHome }: Props) 
           </div>
         </section>
 
-        <section className="fade-up" style={{ animationDelay: '0.16s' }}>
-          <blockquote className="rounded-[14px] border border-[var(--border)] border-l-[3px] border-l-[var(--accent)] bg-[var(--bg-card)] px-[22px] py-5">
-            <p className="mb-2.5 font-display text-[15px] italic leading-[1.7] text-[var(--text-primary)]">"{quote.text}"</p>
-            <footer className="text-xs text-[var(--text-muted)]">- {quote.source}</footer>
-          </blockquote>
-        </section>
-
-        <section className="fade-up flex gap-3" style={{ animationDelay: '0.2s' }}>
+        <section className="fade-up flex gap-3" style={{ animationDelay: '0.16s' }}>
           <button
             className="flex-1 rounded-[14px] bg-[var(--accent)] px-4 py-4 text-[15px] font-medium text-[var(--accent-text)] transition active:scale-[0.98] active:opacity-90"
             onClick={onRetry}

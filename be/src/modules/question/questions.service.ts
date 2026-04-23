@@ -9,11 +9,7 @@ interface GetAllFilters {
 
 export const questionService = {
   async getAll(filters: GetAllFilters = {}) {
-    try {
-      return await questionRepo.findAll(filters);
-    } catch {
-      return [];
-    }
+    return questionRepo.findAll(filters);
   },
 
   async getById(id: string) {

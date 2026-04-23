@@ -156,9 +156,6 @@ export function SubjectScreen({ onBack, onStart }: Props) {
                   <div className="flex flex-1 flex-col gap-0.5">
                     <span className="text-[15px] font-medium text-[var(--text-primary)]">{s.label}</span>
                     <span className="text-xs text-[var(--text-muted)]">{s.description}</span>
-                    <span className="text-[11px] text-[var(--text-muted)]">
-                      {typeof s.questionCount === 'number' ? `${s.questionCount} questions` : 'Question count unavailable'}
-                    </span>
                   </div>
                   {selected?.id === s.id && (
                     <span className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white" aria-hidden>

@@ -1,12 +1,7 @@
 import { questionRepo } from "./questions.repo.js";
 export const questionService = {
     async getAll(filters = {}) {
-        try {
-            return await questionRepo.findAll(filters);
-        }
-        catch {
-            return [];
-        }
+        return questionRepo.findAll(filters);
     },
     async getById(id) {
         const question = await questionRepo.findById(id);

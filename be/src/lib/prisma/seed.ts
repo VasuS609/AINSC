@@ -197,7 +197,7 @@ async function main() {
     }
   }
 
-  console.log('\n✅ Seeding complete!')
+  console.log('\nSeeding complete!')
 }
 
 main()
