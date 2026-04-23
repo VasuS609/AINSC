@@ -68,6 +68,18 @@ type BackendQuiz = {
   description?: string | null;
 };
 
+const SUBJECT_ICONS: Record<string, string> = {
+  'naval-orientation': '⚓',
+  navigation: '🧭',
+  seamanship: '🚢',
+  semaphore: '🚩',
+  'naval-communication': '📡',
+};
+
+function getSubjectIcon(slug: string): string {
+  return SUBJECT_ICONS[slug] ?? '📘';
+}
+
 function normalizeDifficulty(value?: BackendQuestion['difficulty']): Question['difficulty'] {
   if (value === 'EASY') return 'easy';
   if (value === 'MEDIUM') return 'medium';
@@ -98,7 +110,7 @@ export async function fetchSubjects(): Promise<Subject[]> {
   return quizzes.map((quiz) => ({
     id: quiz.slug,
     label: quiz.title,
-    icon: quiz.slug ?? '📘',
+    icon: getSubjectIcon(quiz.slug),
     description: quiz.description ?? '',
   }));
 }

@@ -3,7 +3,7 @@ import { ThemeProvider } from './hooks/useTheme';
 import { HomeScreen } from './screens/HomeScreen';
 import { SubjectScreen } from './screens/SubjectScreen';
 import { QuizScreen } from './screens/QuizScreen';
-import { ResultScreen } from './screens/ResultScreen';
+import { ResultScreen } from './screens/ResultScreen.tsx';
 import { LoadingScreen } from './screens/LoadingScreen';
 import { fetchQuestions } from './services/api';
 import { SCREEN_NAMES } from './constants/app';

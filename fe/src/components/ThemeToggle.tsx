@@ -5,7 +5,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-muted)] text-[var(--text-secondary)] transition active:scale-95"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-(--border) bg-(--bg-muted) text-(--text-secondary) transition active:scale-95"
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
     >
       {theme === 'light' ? (

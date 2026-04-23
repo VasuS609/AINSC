@@ -1,7 +1,4 @@
 
-export const APP_NAME = 'AINSC';
-export const APP_VERSION = '2026'; 
-export const APP_TITLE = `${APP_NAME}-${APP_VERSION}`;
 
 export const APP_CONFIG = {
   /** API base URL (auto-configured during dev) */
