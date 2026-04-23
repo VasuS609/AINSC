@@ -102,7 +102,7 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-(--bg)">
+    <div className="mx-auto flex min-h-dvh w-full max-w-120 flex-col bg-(--bg)">
       <header className="flex items-center gap-3 px-6 pb-3 pt-5">
         <button
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-(--border) bg-(--bg-muted) text-(--text-secondary) transition active:bg-(--danger-bg) active:text-(--danger)"
@@ -120,10 +120,10 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
           <span className="text-sm text-(--text-muted)"> / {total}</span>
         </div>
 
-        <div className="max-w-[90px] text-right text-xs leading-[1.3] text-(--text-muted)">{subjectLabel}</div>
+        <div className="max-w-22.5 text-right text-xs leading-[1.3] text-(--text-muted)">{subjectLabel}</div>
       </header>
 
-      <div className="mx-6 h-[3px] overflow-hidden rounded-full bg-(--border)">
+      <div className="mx-6 h-0.75 overflow-hidden rounded-full bg-(--border)">
         <div className="h-full rounded-full bg-(--accent) transition-[width] duration-300" style={{ width: `${progress}%` }} />
       </div>
 
@@ -190,7 +190,7 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
 
         {hasAnswered && (
           <div
-            className={`fade-up flex items-start gap-3 rounded-[14px] border px-[18px] py-[14px] ${
+            className={`fade-up flex items-start gap-3 rounded-[14px] border px-4.5 py-3.5 ${
               state === 'correct'
                 ? 'border-(--success-border) bg-(--success-bg)'
                 : 'border-(--danger-border) bg-(--danger-bg)'
@@ -204,7 +204,7 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
             >
               {state === 'correct' ? '✓' : '✗'}
             </span>
-            <span className="text-sm leading-[1.5] text-(--text-primary)">
+            <span className="text-sm leading-normal text-(--text-primary)">
               {state === 'correct' ? 'Correct!' : `Correct answer: ${correctOption?.text}`}
             </span>
           </div>
@@ -214,7 +214,7 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
       {hasAnswered && (
         <div className="fade-up border-t border-(--border) bg-(--bg) px-6 pb-9 pt-4">
           <button
-            className="inline-flex w-full items-center justify-center gap-2.5 rounded-[14px] bg-(--accent) px-6 py-[18px] text-base font-medium text-(--accent-text) shadow-(--shadow-md) transition active:scale-[0.98] active:opacity-90"
+            className="inline-flex w-full items-center justify-center gap-2.5 rounded-[14px] bg-(--accent) px-6 py-4.5 text-base font-medium text-(--accent-text) shadow-(--shadow-md) transition active:scale-[0.98] active:opacity-90"
             onClick={handleNext}
           >
             {index + 1 >= total ? 'See Results' : 'Next Question'}

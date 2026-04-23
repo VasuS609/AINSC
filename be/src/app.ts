@@ -4,18 +4,18 @@ import cookieParser from 'cookie-parser';
 import routes from './routes/index.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/error.js';
+import { env } from './config/env.js';
 
 export function createApp() {
   const app = express();
-  const allowedOrigin = process.env.DOMAIN ?? 'http://localhost:5173';
 
   app.use(
     cors({
-      origin: allowedOrigin,
+      origin: env.frontendOrigins,
       credentials: true,
     })
   );
- 
+
   app.use(express.json());
   app.use(cookieParser());
 

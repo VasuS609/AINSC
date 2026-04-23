@@ -1,7 +1,6 @@
 const required = [
-  "DATABASE_URL",
-  "DIRECT_URL",
-  "DOMAIN"
+  'DATABASE_URL',
+  'DIRECT_URL',
 ] as const;
 
 for(const key of required){
@@ -11,8 +10,12 @@ for(const key of required){
 }
 
 export const env = {
-  port: Number(process.env.PORT?? 3000),
-  domain: process.env.DOMAIN!,
-  nodeEnv: process.env.NODE_ENV ?? "development",
+  port: Number(process.env.PORT ?? 3000),
+  nodeEnv: process.env.NODE_ENV ?? 'development',
   databaseUrl: process.env.DATABASE_URL!,
+  directUrl: process.env.DIRECT_URL!,
+  frontendOrigins: (process.env.FRONTEND_ORIGINS ?? process.env.DOMAIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 } as const;
