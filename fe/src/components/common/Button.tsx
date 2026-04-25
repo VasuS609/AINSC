@@ -26,10 +26,10 @@ export function Button({
 
   const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
     primary:
-      'w-full bg-(--accent) px-7 py-[18px] text-base text-(--accent-text) shadow-(--shadow-md) active:scale-[0.98] active:opacity-90',
+      'w-full bg-[var(--accent)] px-7 py-[18px] text-base text-[var(--accent-text)] shadow-[var(--shadow-md)] active:scale-[0.98] active:opacity-90',
     secondary:
-      'border border-(--border) bg-(--bg-card) px-4 py-4 text-[15px] text-(--text-primary) active:scale-[0.98] active:bg-(--bg-muted)',
-    icon: 'h-9 w-9 rounded-full border border-(--border) bg-(--bg-muted) p-0 text-(--text-secondary) active:bg-(--danger-bg) active:text-(--danger)',
+      'border border-[var(--border)] bg-[var(--bg-card)] px-4 py-4 text-[15px] text-[var(--text-primary)] active:scale-[0.98] active:bg-[var(--bg-muted)]',
+    icon: 'h-9 w-9 rounded-full border border-[var(--border)] bg-[var(--bg-muted)] p-0 text-[var(--text-secondary)] active:bg-[var(--danger-bg)] active:text-[var(--danger)]',
   };
 
   return (

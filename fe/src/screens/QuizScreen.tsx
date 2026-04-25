@@ -59,9 +59,9 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
   };
 
   const getDifficultyTag = (difficulty?: string) => {
-    if (difficulty === 'easy') return 'bg-(--success-bg) text-(--success)';
-    if (difficulty === 'hard') return 'bg-(--danger-bg) text-(--danger)';
-    return 'bg-(--tag-bg) text-(--tag-text)';
+    if (difficulty === 'easy') return 'bg-[var(--success-bg)] text-[var(--success)]';
+    if (difficulty === 'hard') return 'bg-[var(--danger-bg)] text-[var(--danger)]';
+    return 'bg-[var(--tag-bg)] text-[var(--tag-text)]';
   };
 
   const getOptionClass = (optionId: EntityId) => {
@@ -69,43 +69,43 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
       'fade-up flex w-full items-center gap-3.5 rounded-[14px] border-[1.5px] px-4 py-4 text-left transition duration-150';
 
     if (state === 'idle') {
-      return `${base} border-(--border) bg-(--bg-card) active:scale-[0.98] active:bg-(--bg-muted)`;
+      return `${base} border-[var(--border)] bg-[var(--bg-card)] active:scale-[0.98] active:bg-[var(--bg-muted)]`;
     }
 
     if (optionId === pickedId) {
       return state === 'correct'
-        ? `${base} border-(--success-border) bg-(--success-bg)`
-        : `${base} border-(--danger-border) bg-(--danger-bg)`;
+        ? `${base} border-[var(--success-border)] bg-[var(--success-bg)]`
+        : `${base} border-[var(--danger-border)] bg-[var(--danger-bg)]`;
     }
 
     const opt = question.options.find((o) => o.id === optionId);
     if (state === 'wrong' && opt?.isCorrect) {
-      return `${base} border-(--success-border) bg-(--success-bg)`;
+      return `${base} border-[var(--success-border)] bg-[var(--success-bg)]`;
     }
 
-    return `${base} border-(--border) bg-(--bg-card) opacity-45`;
+    return `${base} border-[var(--border)] bg-[var(--bg-card)] opacity-45`;
   };
 
   const getOptionLetterClass = (optionId: EntityId) => {
     if (state !== 'idle' && optionId === pickedId) {
       return state === 'correct'
-        ? 'bg-(--success) text-white'
-        : 'bg-(--danger) text-white';
+        ? 'bg-[var(--success)] text-white'
+        : 'bg-[var(--danger)] text-white';
     }
 
     const opt = question.options.find((o) => o.id === optionId);
     if (state === 'wrong' && opt?.isCorrect) {
-      return 'bg-(--success) text-white';
+      return 'bg-[var(--success)] text-white';
     }
 
-    return 'bg-(--bg-muted) text-(--text-secondary)';
+    return 'bg-[var(--bg-muted)] text-[var(--text-secondary)]';
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-120 flex-col bg-(--bg)">
+    <div className="mx-auto flex min-h-dvh w-full max-w-120 flex-col bg-[var(--bg)]">
       <header className="flex items-center gap-3 px-6 pb-3 pt-5">
         <button
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-(--border) bg-(--bg-muted) text-(--text-secondary) transition active:bg-(--danger-bg) active:text-(--danger)"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-muted)] text-[var(--text-secondary)] transition active:bg-[var(--danger-bg)] active:text-[var(--danger)]"
           onClick={onQuit}
           aria-label="Quit quiz"
         >
@@ -116,20 +116,20 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
         </button>
 
         <div className="flex-1 text-center">
-          <span className="font-display text-[22px] font-bold text-(--text-primary)">{index + 1}</span>
-          <span className="text-sm text-(--text-muted)"> / {total}</span>
+          <span className="font-display text-[22px] font-bold text-[var(--text-primary)]">{index + 1}</span>
+          <span className="text-sm text-[var(--text-muted)]"> / {total}</span>
         </div>
 
-        <div className="max-w-22.5 text-right text-xs leading-[1.3] text-(--text-muted)">{subjectLabel}</div>
+        <div className="max-w-22.5 text-right text-xs leading-[1.3] text-[var(--text-muted)]">{subjectLabel}</div>
       </header>
 
-      <div className="mx-6 h-0.75 overflow-hidden rounded-full bg-(--border)">
-        <div className="h-full rounded-full bg-(--accent) transition-[width] duration-300" style={{ width: `${progress}%` }} />
+      <div className="mx-6 h-0.75 overflow-hidden rounded-full bg-[var(--border)]">
+        <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300" style={{ width: `${progress}%` }} />
       </div>
 
       <main className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-6 [-webkit-overflow-scrolling:touch]">
-        <div className="fade-up rounded-[20px] border border-(--border) bg-(--bg-card) p-6" key={question.id}>
-          <p className="mb-3.5 font-display text-[19px] leading-[1.6] text-(--text-primary)">{question.text}</p>
+        <div className="fade-up rounded-[20px] border border-[var(--border)] bg-[var(--bg-card)] p-6" key={question.id}>
+          <p className="mb-3.5 font-display text-[19px] leading-[1.6] text-[var(--text-primary)]">{question.text}</p>
           {question.difficulty && (
             <span
               className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.06em] ${getDifficultyTag(
@@ -157,11 +157,11 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
               >
                 {String.fromCharCode(65 + i)}
               </span>
-              <span className="flex-1 text-[15px] leading-[1.4] text-(--text-primary)">{opt.text}</span>
+              <span className="flex-1 text-[15px] leading-[1.4] text-[var(--text-primary)]">{opt.text}</span>
               {hasAnswered && opt.id === pickedId && (
                 <span
                   className={`inline-flex h-7 w-7 shrink-0 items-center justify-center ${
-                    state === 'correct' ? 'text-(--success)' : 'text-(--danger)'
+                    state === 'correct' ? 'text-[var(--success)]' : 'text-[var(--danger)]'
                   }`}
                   aria-hidden
                 >
@@ -178,7 +178,7 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
                 </span>
               )}
               {hasAnswered && state === 'wrong' && opt.isCorrect && (
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-(--success)" aria-hidden>
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-[var(--success)]" aria-hidden>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12"/>
                   </svg>
@@ -192,19 +192,19 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
           <div
             className={`fade-up flex items-start gap-3 rounded-[14px] border px-4.5 py-3.5 ${
               state === 'correct'
-                ? 'border-(--success-border) bg-(--success-bg)'
-                : 'border-(--danger-border) bg-(--danger-bg)'
+                ? 'border-[var(--success-border)] bg-[var(--success-bg)]'
+                : 'border-[var(--danger-border)] bg-[var(--danger-bg)]'
             }`}
           >
             <span
               className={`mt-0.5 text-base font-bold ${
-                state === 'correct' ? 'text-(--success)' : 'text-(--danger)'
+                state === 'correct' ? 'text-[var(--success)]' : 'text-[var(--danger)]'
               }`}
               aria-hidden
             >
               {state === 'correct' ? '✓' : '✗'}
             </span>
-            <span className="text-sm leading-normal text-(--text-primary)">
+            <span className="text-sm leading-normal text-[var(--text-primary)]">
               {state === 'correct' ? 'Correct!' : `Correct answer: ${correctOption?.text}`}
             </span>
           </div>
@@ -212,9 +212,9 @@ export function QuizScreen({ questions, subjectLabel, onComplete, onQuit }: Prop
       </main>
 
       {hasAnswered && (
-        <div className="fade-up border-t border-(--border) bg-(--bg) px-6 pb-9 pt-4">
+        <div className="fade-up border-t border-[var(--border)] bg-[var(--bg)] px-6 pb-9 pt-4">
           <button
-            className="inline-flex w-full items-center justify-center gap-2.5 rounded-[14px] bg-(--accent) px-6 py-4.5 text-base font-medium text-(--accent-text) shadow-(--shadow-md) transition active:scale-[0.98] active:opacity-90"
+            className="inline-flex w-full items-center justify-center gap-2.5 rounded-[14px] bg-[var(--accent)] px-6 py-4.5 text-base font-medium text-[var(--accent-text)] shadow-[var(--shadow-md)] transition active:scale-[0.98] active:opacity-90"
             onClick={handleNext}
           >
             {index + 1 >= total ? 'See Results' : 'Next Question'}

@@ -8,37 +8,37 @@ interface HomeScreenProps {
 
 export function HomeScreen({ onStart }: HomeScreenProps) {
   return (
-    <div className="screen max-h-screen bg-(--bg)">
+    <div className="screen max-h-screen bg-[var(--bg)]">
       <header className="flex items-center justify-between pt-5">
-        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-(--text-muted)">AINSC-2026</span>
+        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">AINSC-2026</span>
         <ThemeToggle />
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-1 pb-6 pt-10 text-center">
-        <div aria-hidden className="fade-up mb-6 w-24 sm:w-28" style={{ animationDelay: '0.1s' }}>
+        <div aria-hidden className="fade-up mb-6 w-36 sm:w-44" style={{ animationDelay: '0.1s' }}>
           <img src={img} alt="Navy ship" className="h-auto w-full object-cover" />
         </div>
 
         <h1
-          className="fade-up mb-2 font-display text-5xl font-bold leading-none tracking-[-0.02em] text-(--text-primary) sm:text-[52px]"
+          className="fade-up mb-2 font-display text-5xl font-bold leading-none tracking-[-0.02em] text-[var(--text-primary)] sm:text-[52px]"
           style={{ animationDelay: '0.2s' }}
         >
           AINSC-2026
         </h1>
 
         <blockquote
-          className="mt-15 fade-up w-full rounded-[14px] border border-(--border) border-l-[3px] border-l-(--accent) bg-(--bg-card) px-6 py-5 text-left"
+          className="mt-[3.75rem] fade-up w-full rounded-[14px] border border-[var(--border)] border-l-[3px] border-l-[var(--accent)] bg-[var(--bg-card)] px-6 py-5 text-left"
           style={{ animationDelay: '0.35s' }}
         >
-          <p className="mb-2.5 font-display text-base leading-[1.7] text-(--text-primary)">
+          <p className="mb-2.5 font-display text-base leading-[1.7] text-[var(--text-primary)]">
             "You are only entitled to the action,<br />never to its fruits."
           </p>
-          <footer className="text-xs font-medium tracking-[0.04em] text-(--text-muted)">- Bhagavad Gita</footer>
+          <footer className="text-xs font-medium tracking-[0.04em] text-[var(--text-muted)]">- Bhagavad Gita</footer>
         </blockquote>
       </main>
 
       <footer className="fade-up pb-10" style={{ animationDelay: '0.45s' }}>
-        <p className="mb-3.5 text-center text-[13px] text-(--text-muted)">Select a subject and start practising</p>
+        <p className="mb-3.5 text-center text-[13px] text-[var(--text-muted)]">Select a subject and start practising</p>
         <Button variant="primary" onClick={onStart} className="rounded-2xl">
           <span>Select Subject</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

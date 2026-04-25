@@ -4,5 +4,6 @@ export declare const env: {
     readonly databaseUrl: string;
     readonly directUrl: string;
     readonly frontendOrigins: string[];
+    readonly frontendOriginPatterns: RegExp[];
 };
 //# sourceMappingURL=env.d.ts.map

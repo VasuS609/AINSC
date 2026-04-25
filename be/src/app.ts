@@ -9,9 +9,19 @@ import { env } from './config/env.js';
 export function createApp() {
   const app = express();
 
+  const corsOrigin: cors.CorsOptions['origin'] = (origin, callback) => {
+    if (!origin) {
+      callback(null, true);
+      return;
+    }
+
+    const isAllowed = env.frontendOriginPatterns.some((pattern) => pattern.test(origin));
+    callback(isAllowed ? null : new Error('Origin not allowed by CORS'), isAllowed);
+  };
+
   app.use(
     cors({
-      origin: env.frontendOrigins,
+      origin: corsOrigin,
       credentials: true,
     })
   );
