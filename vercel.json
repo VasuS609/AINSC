@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm --prefix be install --include=dev && npm --prefix fe install --include=dev && npm --prefix be run build && npm --prefix fe run build",
+  "outputDirectory": "fe/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
