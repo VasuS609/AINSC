@@ -12,15 +12,38 @@ function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function normalizeOrigin(value: string): string {
+  return value.trim().replace(/\/+$/, '');
+}
+
 function wildcardToRegex(pattern: string): RegExp {
-  const escaped = escapeRegex(pattern).replace(/\\\*/g, '.*');
+  const normalizedPattern = normalizeOrigin(pattern);
+  const escaped = escapeRegex(normalizedPattern).replace(/\\\*/g, '.*');
   return new RegExp(`^${escaped}$`, 'i');
 }
 
-const frontendOrigins = (process.env.FRONTEND_ORIGINS ?? process.env.DOMAIN ?? 'http://localhost:5173')
+const defaultFrontendOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+  'https://*.vercel.app',
+];
+
+const configuredOrigins = (process.env.FRONTEND_ORIGINS ?? '')
   .split(',')
-  .map((origin) => origin.trim())
+  .map(normalizeOrigin)
   .filter(Boolean);
+
+const legacyDomainOrigin = process.env.DOMAIN ? normalizeOrigin(process.env.DOMAIN) : '';
+
+const frontendOrigins = Array.from(
+  new Set([
+    ...defaultFrontendOrigins,
+    ...(legacyDomainOrigin ? [legacyDomainOrigin] : []),
+    ...configuredOrigins,
+  ])
+);
 
 const frontendOriginPatterns = frontendOrigins.map(wildcardToRegex);
 

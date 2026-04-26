@@ -15,7 +15,8 @@ export function createApp() {
       return;
     }
 
-    const isAllowed = env.frontendOriginPatterns.some((pattern) => pattern.test(origin));
+    const normalizedOrigin = origin.replace(/\/+$/, '');
+    const isAllowed = env.frontendOriginPatterns.some((pattern) => pattern.test(normalizedOrigin));
     callback(isAllowed ? null : new Error('Origin not allowed by CORS'), isAllowed);
   };
 

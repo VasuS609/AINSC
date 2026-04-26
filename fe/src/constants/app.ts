@@ -1,8 +1,28 @@
+function normalizeApiBaseUrl(value?: string): string {
+  const trimmed = value?.trim() ?? '';
+  if (!trimmed) return '';
 
+  if (trimmed === '/api') return '/api';
+
+  try {
+    const url = new URL(trimmed);
+    const pathname = url.pathname.replace(/\/+$/, '');
+
+    if (!pathname || pathname === '/') {
+      url.pathname = '/api';
+    }
+
+    return url.toString().replace(/\/+$/, '');
+  } catch {
+    return trimmed.replace(/\/+$/, '');
+  }
+}
+
+const apiBaseUrl = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
 
 export const APP_CONFIG = {
-  /** API base URL (auto-configured during dev) */
-  API_BASE_URL: import.meta.env.VITE_API_URL ?? '/api',
+  /** API base URL */
+  API_BASE_URL: apiBaseUrl || (import.meta.env.DEV ? '/api' : ''),
 
   /** Request timeout in milliseconds */
   REQUEST_TIMEOUT: 30000,

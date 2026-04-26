@@ -16,6 +16,10 @@ function shuffleArray<T>(items: readonly T[]): T[] {
 }
 
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  if (!BASE_URL) {
+    throw new Error('Missing VITE_API_URL in production.');
+  }
+
   logger.info('API Request', { path, method: options?.method ?? 'GET' });
 
   try {
