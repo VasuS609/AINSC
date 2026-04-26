@@ -35,12 +35,9 @@ const configuredOrigins = (process.env.FRONTEND_ORIGINS ?? '')
   .map(normalizeOrigin)
   .filter(Boolean);
 
-const legacyDomainOrigin = process.env.DOMAIN ? normalizeOrigin(process.env.DOMAIN) : '';
-
 const frontendOrigins = Array.from(
   new Set([
     ...defaultFrontendOrigins,
-    ...(legacyDomainOrigin ? [legacyDomainOrigin] : []),
     ...configuredOrigins,
   ])
 );
