@@ -1,10 +1,12 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { env } from '../be/src/config/env.js';
 import { questionService } from '../be/src/modules/question/questions.service.js';
 import { createQuestionSchema } from '../be/src/modules/question/questions.schema.js';
 import { prisma } from '../be/src/lib/prisma.js';
 
-function setCorsHeaders(res: VercelResponse) {
-	res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN ?? process.env.FRONTEND_URL ?? '*');
+function setCorsHeaders(req: VercelRequest, res: VercelResponse) {
+	res.setHeader('Access-Control-Allow-Origin', env.resolveCorsOrigin(req.headers.origin));
+	res.setHeader('Vary', 'Origin');
 	res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
 	res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
 }
@@ -18,7 +20,7 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-	setCorsHeaders(res);
+	setCorsHeaders(req, res);
 
 	if (req.method === 'OPTIONS') {
 		res.status(204).end();

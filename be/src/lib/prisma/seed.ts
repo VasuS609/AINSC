@@ -1,4 +1,4 @@
-import 'dotenv/config'
+import '../../config/env.js'
 import { PrismaClient, Difficulty } from '@prisma/client'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

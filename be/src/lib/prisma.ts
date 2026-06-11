@@ -1,12 +1,11 @@
-import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { env } from '../config/env.js';
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function getConnectionString(): string {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('Missing DATABASE_URL in be/.env');
+  const url = env.databaseUrl;
   
   const [base = '', query = ''] = url.split('?');
   const params = new URLSearchParams(query);
@@ -23,6 +22,6 @@ function createClient(): PrismaClient {
 export const prisma: PrismaClient =
   globalForPrisma.prisma ?? createClient();
 
-if (process.env.NODE_ENV !== 'production') {
+if (env.nodeEnv !== 'production') {
   globalForPrisma.prisma = prisma;
 }

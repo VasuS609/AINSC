@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../config/env.js';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { getSupabaseAdminClient } from '../config/supabase.js';

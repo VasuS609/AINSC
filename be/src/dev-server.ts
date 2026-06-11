@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { URL } from 'node:url';
 import { questionService } from './modules/question/questions.service.js';
@@ -6,9 +5,11 @@ import { questionRepo } from './modules/question/questions.repo.js';
 import { quizService } from './modules/quiz/quiz.service.js';
 import { submitQuizSchema } from './modules/quiz/quiz.schema.js';
 import { createQuestionSchema } from './modules/question/questions.schema.js';
+import { env } from './config/env.js';
 
-function setCorsHeaders(res: ServerResponse) {
-	res.setHeader('Access-Control-Allow-Origin', process.env.FRONTEND_URL ?? '*');
+function setCorsHeaders(req: IncomingMessage, res: ServerResponse) {
+	res.setHeader('Access-Control-Allow-Origin', env.resolveCorsOrigin(req.headers.origin));
+	res.setHeader('Vary', 'Origin');
 	res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
 	res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
 }
@@ -185,10 +186,10 @@ async function handleQuiz(req: IncomingMessage, res: ServerResponse, url: URL) {
 	});
 }
 
-const port = Number(process.env.PORT ?? 3000);
+const port = env.port;
 
 const server = createServer(async (req, res) => {
-	setCorsHeaders(res);
+	setCorsHeaders(req, res);
 
 	if (req.method === 'OPTIONS') {
 		res.statusCode = 204;

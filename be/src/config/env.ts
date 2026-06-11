@@ -1,9 +1,18 @@
-const required = [
-  'DATABASE_URL',
-] as const;
+import { config as loadEnv } from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 
-for(const key of required){
-  if(!process.env[key]){
+const currentDir = dirname(fileURLToPath(import.meta.url));
+const rootEnvPath = resolve(currentDir, '../../../.env');
+const packageEnvPath = resolve(currentDir, '../../.env');
+
+loadEnv({ path: rootEnvPath });
+loadEnv({ path: packageEnvPath, override: true });
+
+const required = ['DATABASE_URL'] as const;
+
+for (const key of required) {
+  if (!process.env[key]) {
     throw new Error(`Missing required environment variable: ${key}`);
   }
 }
@@ -44,11 +53,29 @@ const frontendOrigins = Array.from(
 
 const frontendOriginPatterns = frontendOrigins.map(wildcardToRegex);
 
+function matchesFrontendOrigin(origin: string): boolean {
+  return frontendOriginPatterns.some((pattern) => pattern.test(origin));
+}
+
+function resolveCorsOrigin(requestOrigin?: string): string {
+  const normalizedRequestOrigin = requestOrigin ? normalizeOrigin(requestOrigin) : '';
+
+  if (normalizedRequestOrigin && matchesFrontendOrigin(normalizedRequestOrigin)) {
+    return normalizedRequestOrigin;
+  }
+
+  return '*';
+}
+
 export const env = {
   port: Number(process.env.PORT ?? 3000),
   nodeEnv: process.env.NODE_ENV ?? 'development',
   databaseUrl: process.env.DATABASE_URL!,
   directUrl: process.env.DIRECT_URL ?? process.env.DATABASE_URL!,
+  supabaseUrl: process.env.SUPABASE_URL!,
+  supabaseAnonKey: process.env.SUPABASE_ANON_KEY,
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY!,
   frontendOrigins,
   frontendOriginPatterns,
+  resolveCorsOrigin,
 } as const;

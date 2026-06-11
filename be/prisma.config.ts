@@ -1,10 +1,5 @@
-import 'dotenv/config';
 import { defineConfig } from 'prisma/config';
-
-const datasourceUrl =
-  process.env.DIRECT_URL ||
-  process.env.DATABASE_URL ||
-  'postgresql://localhost:5432/postgres';
+import { env } from './src/config/env.js';
 
 export default defineConfig({
   schema: 'src/lib/prisma/schema.prisma',
@@ -12,6 +7,6 @@ export default defineConfig({
     path: 'src/lib/prisma/migrations',
   },
   datasource: {
-    url: datasourceUrl,
+    url: env.directUrl || env.databaseUrl,
   },
 });
