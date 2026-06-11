@@ -18,7 +18,9 @@ function normalizeApiBaseUrl(value?: string): string {
   }
 }
 
-const apiBaseUrl = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
+const apiBaseUrl = import.meta.env.DEV
+  ? normalizeApiBaseUrl(import.meta.env.VITE_API_URL)
+  : '';
 
 export const APP_CONFIG = {
   /** API base URL */
