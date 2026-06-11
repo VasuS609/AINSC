@@ -1,6 +1,7 @@
 {
   "version": 2,
-  "buildCommand": "npm --prefix be install --include=dev && npm --prefix fe install --include=dev && npm --prefix fe run build",
+  "framework": "vite",
+  "buildCommand": "npm run vercel-build",
   "outputDirectory": "fe/dist",
   "rewrites": [
     {
