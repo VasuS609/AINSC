@@ -1,0 +1,12 @@
+{
+  "extends": "../be/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts", "../be/src/lib/**/*.ts", "../be/src/modules/**/*.ts"],
+  "exclude": ["../be/dist", "../fe/dist", "../node_modules"]
+}

@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { questionService } from '../be/src/modules/question/questions.service';
-import { createQuestionSchema } from '../be/src/modules/question/questions.schema';
-import { prisma } from '../be/src/lib/prisma';
+import { questionService } from '../be/src/modules/question/questions.service.js';
+import { createQuestionSchema } from '../be/src/modules/question/questions.schema.js';
+import { prisma } from '../be/src/lib/prisma.js';
 
 function setCorsHeaders(res: VercelResponse) {
 	res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN ?? process.env.FRONTEND_URL ?? '*');

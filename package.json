@@ -24,7 +24,8 @@
   "type": "commonjs",
   "devDependencies": {
     "@vercel/node": "^3.2.29",
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "typescript": "^6.0.2"
   },
   "bugs": {
     "url": "https://github.com/VasuS609/AINSC/issues"

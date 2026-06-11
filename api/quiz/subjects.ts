@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { quizService } from '../../be/src/modules/quiz/quiz.service';
-import { prisma } from '../../be/src/lib/prisma';
+import { quizService } from '../../be/src/modules/quiz/quiz.service.js';
+import { prisma } from '../../be/src/lib/prisma.js';
 
 function setCorsHeaders(res: VercelResponse) {
 	res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN ?? process.env.FRONTEND_URL ?? '*');

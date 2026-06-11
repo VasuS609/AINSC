@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { prisma } from '../be/src/lib/prisma';
+import { prisma } from '../be/src/lib/prisma.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
 	res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN ?? process.env.FRONTEND_URL ?? '*');
