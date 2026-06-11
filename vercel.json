@@ -1,9 +1,16 @@
 {
-  "buildCommand": "npm --prefix be install --include=dev && npm --prefix fe install --include=dev && npm --prefix be run build && npm --prefix fe run build",
+  "version": 2,
+  "buildCommand": "npm --prefix be install --include=dev && npm --prefix fe install --include=dev && npm --prefix fe run build",
   "outputDirectory": "fe/dist",
+  "framework": "vite",
+  "functions": {
+    "api/**/*.ts": {
+      "runtime": "@vercel/node"
+    }
+  },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

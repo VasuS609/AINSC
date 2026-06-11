@@ -22,7 +22,7 @@ const apiBaseUrl = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
 
 export const APP_CONFIG = {
   /** API base URL */
-  API_BASE_URL: apiBaseUrl || (import.meta.env.DEV ? '/api' : ''),
+  API_BASE_URL: apiBaseUrl || '/api',
 
   /** Request timeout in milliseconds */
   REQUEST_TIMEOUT: 30000,
