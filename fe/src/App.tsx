@@ -9,6 +9,8 @@ import { fetchQuestions } from './services/api';
 import { SCREEN_NAMES } from './constants/app';
 import { logger } from './utils/logger';
 import type { Subject, Difficulty, QuestionCount, Question, AnswerRecord } from './types';
+import { Analytics } from '@vercel/analytics/react';
+ 
 
 type Screen = (typeof SCREEN_NAMES)[keyof typeof SCREEN_NAMES];
 
@@ -100,6 +102,7 @@ export default function App() {
           onHome={goHome}
         />
       )}
+      <Analytics />
     </ThemeProvider>
   );
 }
